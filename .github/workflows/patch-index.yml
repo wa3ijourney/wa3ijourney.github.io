@@ -1,40 +1,24 @@
-name: patch-index-standalone
+name: revert-index-patch
 on:
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  patch:
+  revert:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Patch index.html head and write site.webmanifest
-        run: |
-          python3 - <<'PYEOF'
-          import json
-          head = ('<link rel="manifest" href="site.webmanifest">\n'
-                  '<meta name="theme-color" content="#0c1530">\n'
-                  '<meta name="mobile-web-app-capable" content="yes">\n'
-                  '<meta name="apple-mobile-web-app-capable" content="yes">\n'
-                  '<meta name="apple-mobile-web-app-status-bar-style" content="black">\n'
-                  '<meta name="apple-mobile-web-app-title" content="واعي">\n'
-                  '<link rel="apple-touch-icon" href="app-icon-180.png">\n'
-                  '<link rel="icon" href="app-icon-192.png">\n')
-          anchor = '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
-          s = open('index.html', encoding='utf-8').read()
-          if 'apple-mobile-web-app-capable' not in s:
-              i = s.index(anchor) + len(anchor)
-              s = s[:i] + head + s[i:]
-              open('index.html', 'w', encoding='utf-8').write(s)
-          m = {"id":"./","name":"واعي: الرحلة","short_name":"واعي","description":"لعبة مبادرة واعي للتنمية المجتمعية والسياسية","lang":"ar","dir":"rtl","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#0c1530","theme_color":"#0c1530","categories":["games","education"],"icons":[{"src":"app-icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"app-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
-          open('site.webmanifest','w',encoding='utf-8').write(json.dumps(m, ensure_ascii=False, indent=2))
-          print('patched:', 'apple-mobile-web-app-capable' in open('index.html',encoding='utf-8').read())
-          PYEOF
-      - name: Commit and push
+        with:
+          fetch-depth: 0
+      - name: Restore prior index.html and remove patch workflow
         run: |
           git config user.name "wa3i-maintainer"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html site.webmanifest
+          git checkout 3cfa56205 -- index.html
+          git rm -q .github/workflows/patch-index.yml
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Enable standalone home-screen install from root page (iOS)"
+          git commit -m "Revert index.html head insertion and remove one-shot patch workflow"
           git push
+          echo "--- verify ---"
+          git log --oneline -3
+          sha256sum index.html
