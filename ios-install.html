@@ -662,7 +662,7 @@ react/cjs/react-jsx-runtime.production.js:
     var card='<div id="wi-card"><h2>نزّل واعي على الآيفون</h2><p class="sub">٣ خطوات بس، ومن غير حساب أو دفع. '+where+'.</p>'+(top?ARROW:'')+
     '<ol class="wi-steps"><li><span class="wi-n">١</span><span class="wi-ic">'+SHARE+'</span><span class="wi-tx">دوس زرار المشاركة<small>المربع اللي طالع منه سهم</small></span></li>'+
     '<li><span class="wi-n">٢</span><span class="wi-ic">'+PLUS+'</span><span class="wi-tx">اختار «إضافة إلى الشاشة الرئيسية»<small>اسحب القايمة لفوق لو مش باينة</small></span></li>'+
-    '<li><span class="wi-n">٣</span><span class="wi-ic add">إضافة</span><span class="wi-tx">دوس «إضافة»<small>هتلاقي أيقونة «واعي» على الشاشة الرئيسية</small></span></li></ol>'+(top?'':ARROW)+
+    '<li><span class="wi-n">٣</span><span class="wi-ic add">إضافة</span><span class="wi-tx">دوس «إضافة»<small>لو ظهرلك خيار «فتح كتطبيق ويب» فعّله الأول. هتلاقي أيقونة «واعي» على الشاشة الرئيسية</small></span></li></ol>'+(top?'':ARROW)+
     '<div class="wi-row"><button type="button" class="wi-btn gold" data-ok>فهمت</button><button type="button" class="wi-btn" data-no>مش دلوقتي</button></div></div>';
     ov.innerHTML=card;document.body.appendChild(ov);
     var li=ov.querySelectorAll('.wi-steps li'),i=0;function tick(){for(var k=0;k<li.length;k++)li[k].classList.toggle('on',k===i);i=(i+1)%li.length}tick();timer=setInterval(tick,1600);
