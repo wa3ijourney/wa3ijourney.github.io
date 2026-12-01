@@ -673,6 +673,17 @@ react/cjs/react-jsx-runtime.production.js:
     n.innerHTML='<div><b>افتح اللينك في Safari الأول.</b> التنزيل على الشاشة الرئيسية بيشتغل من Safari بس، مش من جوه التطبيق اللي فاتح اللينك دلوقتي (إنستجرام أو تيك توك أو واتساب أو Chrome).</div><div style="margin-top:6px;font-weight:500;color:#afbcda">دوس على القايمة (⋯) أو أيقونة المتصفح، واختار «فتح في Safari».</div><button type="button" class="wi-btn gold">تمام</button>';
     document.body.appendChild(n);n.querySelector('button').onclick=function(){n.remove()};
   }
+  if(!standalone){
+    var ib=document.createElement('button');
+    ib.id='wi-install-btn';ib.type='button';
+    ib.textContent='📲 إزاي تثبّتي اللعبة على الآيفون؟';
+    ib.style.cssText='position:fixed;bottom:14px;left:14px;z-index:99998;background:#f4c35a;color:#1c2440;border:none;border-radius:14px;padding:10px 16px;font:700 14px/1.4 "IBM Plex Sans Arabic",system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);direction:rtl;cursor:pointer';
+    ib.onclick=function(){try{localStorage.removeItem(KEY)}catch(e){}
+      var old=document.getElementById('wi-ov')||document.getElementById('wi-note');if(old)old.remove();
+      if(mode==='inapp'){showNote()}else{showGuide(ipad||(mode==='ios'&&ipad))}};
+    function addIB(){if(!document.getElementById('wi-install-btn')&&document.body)document.body.appendChild(ib)}
+    if(document.body)addIB();else window.addEventListener('DOMContentLoaded',addIB);
+  }
 })();
 </script>
 </body></html>
