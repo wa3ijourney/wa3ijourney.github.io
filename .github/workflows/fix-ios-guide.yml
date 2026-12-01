@@ -1,0 +1,32 @@
+name: fix-ios-guide
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add persistent install-guide button to ios-install.html
+        run: |
+          python3 - <<'PYEOF'
+          import sys
+          s = open('ios-install.html', encoding='utf-8').read()
+          if 'wi-install-btn' not in s:
+              anchor = "n.remove()};\n  }\n})();"
+              assert s.count(anchor) == 1, 'anchor count %d' % s.count(anchor)
+              inject = '\n  if(!standalone){\n    var ib=document.createElement(\'button\');\n    ib.id=\'wi-install-btn\';ib.type=\'button\';\n    ib.textContent=\'📲 إزاي تثبّتي اللعبة على الآيفون؟\';\n    ib.style.cssText=\'position:fixed;bottom:14px;left:14px;z-index:99998;background:#f4c35a;color:#1c2440;border:none;border-radius:14px;padding:10px 16px;font:700 14px/1.4 "IBM Plex Sans Arabic",system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);direction:rtl;cursor:pointer\';\n    ib.onclick=function(){try{localStorage.removeItem(KEY)}catch(e){}\n      var old=document.getElementById(\'wi-ov\')||document.getElementById(\'wi-note\');if(old)old.remove();\n      if(mode===\'inapp\'){showNote()}else{showGuide(ipad||(mode===\'ios\'&&ipad))}};\n    function addIB(){if(!document.getElementById(\'wi-install-btn\')&&document.body)document.body.appendChild(ib)}\n    if(document.body)addIB();else window.addEventListener(\'DOMContentLoaded\',addIB);\n  }'
+              s = s.replace(anchor, "n.remove()};\n  }" + inject + "\n})();")
+              open('ios-install.html','w',encoding='utf-8').write(s)
+          print('btn present:', 'wi-install-btn' in open('ios-install.html',encoding='utf-8').read())
+          PYEOF
+      - name: Commit, push, remove this workflow
+        run: |
+          git config user.name "wa3i-maintainer"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/fix-ios-guide.yml
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "ios-install: persistent reopenable install-guide button"
+          git push
