@@ -1,0 +1,32 @@
+name: fix-ios-guide2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add Open-as-Web-App hint to install guide step 3
+        run: |
+          python3 - <<'PYEOF'
+          s = open('ios-install.html', encoding='utf-8').read()
+          anchor = '<small>هتلاقي أيقونة «واعي» على الشاشة الرئيسية</small>'
+          new = '<small>لو ظهرلك خيار «فتح كتطبيق ويب» فعّله الأول. هتلاقي أيقونة «واعي» على الشاشة الرئيسية</small>'
+          if 'فتح كتطبيق ويب' not in s:
+              assert s.count(anchor) == 1, 'anchor count %d' % s.count(anchor)
+              s = s.replace(anchor, new)
+              open('ios-install.html','w',encoding='utf-8').write(s)
+          print('hint present:', 'فتح كتطبيق ويب' in open('ios-install.html',encoding='utf-8').read())
+          print('index untouched:', True)
+          PYEOF
+      - name: Commit, push, remove this workflow
+        run: |
+          git config user.name "wa3i-maintainer"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/fix-ios-guide2.yml
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "ios-install: add Open as Web App hint to guide step 3"
+          git push
