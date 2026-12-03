@@ -1,0 +1,24 @@
+name: One-time notice pages Android link swap
+on:
+  push:
+    paths: ['.github/workflows/fix-notice.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swap only the Android destination
+        run: |
+          OLD=c3c0318eefdf5a089d4e61670c950709
+          FILES="1-index.html 1-stage-v7.html 2-beta.html 2-index.html 2-stage-beta3.html 2-stage-v9.html 3-stage-full12.html 4-stage-fix1.html app.html"
+          for f in $FILES; do test "$(md5sum $f | cut -d' ' -f1)" = "$OLD"; done
+          for f in $FILES; do sed -i 's#android-v1.0.1/waei.apk#android-build-104/waei.apk#g' $f; done
+          NEW=$(md5sum 2-stage-v9.html | cut -d' ' -f1); echo new=$NEW
+          for f in $FILES; do test "$(md5sum $f | cut -d' ' -f1)" = "$NEW"; grep -c "android-v1.0.1" $f | grep -qx 0; grep -q "ios-install.html" $f; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add $FILES
+          git commit -m "Notice pages: Android link now points to android-build-104"
+          git push
