@@ -1,0 +1,124 @@
+name: One-time live publish go5
+on:
+  push:
+    paths: ['.github/workflows/mklive5.yml']
+permissions:
+  contents: write
+jobs:
+  mk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply go5 changes to live index.html and ios-install.html
+        run: |
+          test "$(md5sum index.html | cut -d' ' -f1)" = "753495803c6f507933169df20528553e"
+          test "$(md5sum ios-install.html | cut -d' ' -f1)" = "349b635664e88db53097c21ac57980b2"
+          cp index.html index.html.bak && cp ios-install.html ios-install.html.bak
+          cat > mk.py <<'PYEOF'
+          import sys
+          src=open('index.html',encoding='utf8').read()
+          s=src
+          def rep(old,new,cnt=1):
+              global s
+              assert s.count(old)==cnt,(old[:60],s.count(old))
+              s=s.replace(old,new)
+          # 1 WaEco prop
+          rep('function WaEco({game:g,screen:s,apply:ap}){','function WaEco({game:g,screen:s,apply:ap,goCase:goCase}){')
+          # 2 go helper + tile wrapper + detail button
+          rep('let bBtn=W("button",{type:"button",className:"wa-mallbtn wa-bldbtn"',
+           'let goTo=k=>{try{let it=WA_ITEMS[k],cu=WA_CU[it.mission];if(window.__wa3iCV&&window.__wa3iCV.indexOf("play:")===0&&window.__wa3iCV!=="play:"+it.mission){if(cu){window.__wa3iForce=it.mission;window.__wa3iForceIn=window.__wa3iCV.slice(5);window.__wa3iTp={c:window.__wa3iForceIn,at:cu.at};setBld(!1);setSel(null);setToast("حطيتلك علامة الاستخدام هنا في المهمة الشغالة، من غير ما تخسر حاجة. وصّلتك جنب المكان المعلّم. اضغط «"+cu.label+"».");setTimeout(()=>setToast(null),6500)}else{setBld(!1);setSel(null);if(window.__wa3iExitCase){window.__wa3iExitCase();window.__wa3iExitCase=null}if(goCase)setTimeout(()=>goCase(it.mission),60);setToast("خرجنا من المهمة الشغالة وحفظنا تقدمك. ارجعلها من «كمّل رحلة المدن» في أي وقت.");setTimeout(()=>setToast(null),6000)}return}setBld(!1);setSel(null);if(cu)window.__wa3iTp={c:it.mission,at:cu.at};if(goCase)goCase(it.mission);setToast(cu?"فتحنا لك المهمة. وصّلتك جنب المكان المعلّم. اضغط «"+cu.label+"».":"فتحنا لك المهمة.");setTimeout(()=>setToast(null),5500)}catch(_){}};'
+           'let bBtn=W("button",{type:"button",className:"wa-mallbtn wa-bldbtn"')
+          rep('W("div",{className:"wa-notes"},W("button",{type:"button",className:"wa-btn ghost","data-bld-back":"1",onClick:()=>setSel(null)},"رجوع للمشتريات")))',
+              'W("div",{className:"wa-notes"},W("button",{type:"button",className:"wa-btn","data-bld-go":sk,onClick:()=>goTo(sk)},"استخدم"),W("button",{type:"button",className:"wa-btn ghost","data-bld-back":"1",onClick:()=>setSel(null)},"رجوع للمشتريات")))')
+          rep('owned.map(k=>{let u=!!(g.used&&g.used[k]);return W("button",{type:"button",className:"wa-bcell"+(u?" used":""),key:k,"data-bld-tile":k,onClick:()=>setSel(k)},u&&W("span",{className:"wa-ok"},"✓"),ico(k),W("small",null,WA_ITEMS[k].name))})',
+              'owned.map(k=>{let u=!!(g.used&&g.used[k]);return W("div",{className:"wa-bwrap",key:k},W("button",{type:"button",className:"wa-bcell"+(u?" used":""),"data-bld-tile":k,onClick:()=>setSel(k)},u&&W("span",{className:"wa-ok"},"✓"),ico(k),W("small",null,WA_ITEMS[k].name)),W("button",{type:"button",className:"wa-bgo","data-bld-go":k,onClick:()=>goTo(k)},"استخدم"))})')
+          # 3 f3 prop
+          rep('WaEco,{game:t,screen:l.name,apply:R=>{let J={...m.current,...R};m.current=J,n(J)}}',
+              'WaEco,{game:t,screen:l.name,goCase:R=>{if(!/^c\d/.test(R)){M.current="map",z(R);return}window.__wa3iGoCase=R;if(l.name!=="cities")x({name:"cities"});else window.dispatchEvent(new Event("wa3i-go"))},apply:R=>{let J={...m.current,...R};m.current=J,n(J)}}')
+          # 3a tp
+          rep('window.__wa3iCityHook=function(t,list){try{window.__wa3iRT=t;','window.__wa3iCityHook=function(t,list){try{window.__wa3iRT=t;let tp=window.__wa3iTp;if(tp&&tp.c===t.caseId&&t.player){let nw=Date.now();if(!tp.u)tp.u=nw+1800;t.player.x=tp.at[0];t.player.z=tp.at[1]+1.1;if(nw>tp.u)window.__wa3iTp=null}')
+          # 3b hook
+          rep('let cu=WA_CU[t.caseId];if(!cu){window.__wa3iUseNear=null;return}let own=!!(window.__wa3iItems&&window.__wa3iItems[cu.k]),used=!!(window.__wa3iUsedMap&&window.__wa3iUsedMap[cu.k]);if(used){list.push({t:cu.prop,at:cu.at});window.__wa3iUseNear=null}else if(own){list.push({t:"wmark",at:cu.at});let d=Math.hypot(t.player.x-cu.at[0],t.player.z-cu.at[1]);window.__wa3iUseNear=d<2.8?{k:cu.k,label:cu.label,done:cu.done}:null}else window.__wa3iUseNear=null}catch(_){}};',
+           'let ks=[t.caseId];if(window.__wa3iForce&&window.__wa3iForce!==t.caseId)ks.push(window.__wa3iForce);let nr=null;for(let kk of ks){let cu=WA_CU[kk];if(!cu)continue;let own=!!(window.__wa3iItems&&window.__wa3iItems[cu.k]),used=!!(window.__wa3iUsedMap&&window.__wa3iUsedMap[cu.k]);if(used)list.push({t:cu.prop,at:cu.at});else if(own){list.push({t:"wmark",at:cu.at});let d=Math.hypot(t.player.x-cu.at[0],t.player.z-cu.at[1]);if(d<2.8&&!nr)nr={k:cu.k,label:cu.label,done:cu.done}}}window.__wa3iUseNear=nr}catch(_){}};')
+          # 4 u3
+          rep('u=(0,Mi.useRef)(i);u.current=i;','u=(0,Mi.useRef)(i);u.current=i;(0,Mi.useEffect)(()=>{let h=()=>f(a=>a+1);window.addEventListener("wa3i-go",h);return()=>{window.removeEventListener("wa3i-go",h);window.__wa3iCV=""}},[]);')
+          rep('switch(c.v){case"play":{let h=c.practice?r.current:x;',
+              'window.__wa3iCV=c.v+":"+(c.id||"");window.__wa3iExitCase=()=>{c.practice||m();p({v:"map",unlocked:null})};if(window.__wa3iForce&&!(c.v==="play"&&c.id===window.__wa3iForceIn))window.__wa3iForce=null;if(window.__wa3iGoCase&&c.v==="map"){let gg=window.__wa3iGoCase;window.__wa3iGoCase=null;setTimeout(()=>v(gg),0)}else if(window.__wa3iGoCase&&c.v==="play"&&c.id===window.__wa3iGoCase)window.__wa3iGoCase=null;switch(c.v){case"play":{let h=c.practice?r.current:x;')
+          css='<style id="wa-go-css">.wa-bwrap{display:flex;flex-direction:column;gap:5px}.wa-bwrap .wa-bcell{flex:1}.wa-bgo{background:#f4c35a;color:#2b2208;border:0;border-radius:9px;padding:6px 4px;font-weight:800;font-size:.74rem;font-family:inherit;cursor:pointer}.wa-bdet .wa-notes{display:flex;gap:8px;flex-wrap:wrap}</style>'
+          rep('</head>',css+'</head>')
+          # 5 mall hardening: no roundRect dependence, RO fallback, draw try/catch with beta error badge
+          rep("let rect=(x,y,w,h,col,r=0)=>{ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};",
+              "let rr=(x,y,w,h,r)=>{if(ctx.roundRect){ctx.roundRect(x,y,w,h,r);return}let m=Math.max(0,Math.min(r,Math.min(w,h)/2));ctx.moveTo(x+m,y);ctx.lineTo(x+w-m,y);ctx.arcTo(x+w,y,x+w,y+m,m);ctx.lineTo(x+w,y+h-m);ctx.arcTo(x+w,y+h,x+w-m,y+h,m);ctx.lineTo(x+m,y+h);ctx.arcTo(x,y+h,x,y+h-m,m);ctx.lineTo(x,y+m);ctx.arcTo(x,y,x+m,y,m);ctx.closePath()};let rect=(x,y,w,h,col,r=0)=>{ctx.fillStyle=col;ctx.beginPath();if(r>0)rr(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill()};")
+          for _old,_new in [
+           ("ctx.beginPath();ctx.roundRect(-24,-58,48,34,8);ctx.fill();","ctx.beginPath();rr(-24,-58,48,34,8);ctx.fill();"),
+           ("ctx.beginPath();ctx.roundRect(-20,-62,40,36,8);ctx.fill();","ctx.beginPath();rr(-20,-62,40,36,8);ctx.fill();"),
+           ("ctx.beginPath();ctx.roundRect(-20,-96,40,46,10);ctx.fill();","ctx.beginPath();rr(-20,-96,40,46,10);ctx.fill();")]:
+              rep(_old,_new)
+          rep("let ro=new ResizeObserver(rs);ro.observe(c);",
+              "let ro=null;if(window.ResizeObserver){ro=new ResizeObserver(rs);ro.observe(c)}else{window.addEventListener(\"resize\",rs)};")
+          rep("return()=>{cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener(\"keydown\",kd);window.removeEventListener(\"keyup\",ku)}",
+              "return()=>{cancelAnimationFrame(raf);if(ro)ro.disconnect();else window.removeEventListener(\"resize\",rs);window.removeEventListener(\"keydown\",kd);window.removeEventListener(\"keyup\",ku)}")
+          rep("draw();raf=requestAnimationFrame(loop)",
+              "try{draw();S.err=0}catch(ex){S.err=(S.err||0)+1;window.__wa3iMallErr=String(ex&&ex.message||ex);if(!S.errShown){S.errShown=1;try{let d=document.createElement(\"div\");d.style.cssText=\"position:fixed;bottom:6px;left:6px;right:6px;z-index:999;background:#7f1d1d;color:#fff;font-size:11px;padding:4px 8px;border-radius:8px;direction:ltr;text-align:left\";d.textContent=\"mall-err: \"+String(ex&&ex.message||ex);document.body.appendChild(d)}catch(_){}}}raf=requestAnimationFrame(loop)")
+          open("index.html","w",encoding="utf8").write(s)
+          print(len(src),len(s))
+          PYEOF
+          python3 mk.py
+          cat > mk2.py <<'PYEOF'
+          import sys
+          src=open('ios-install.html',encoding='utf8').read()
+          s=src
+          def rep(old,new,cnt=1):
+              global s
+              assert s.count(old)==cnt,(old[:60],s.count(old))
+              s=s.replace(old,new)
+          # 1 WaEco prop
+          rep('function WaEco({game:g,screen:s,apply:ap}){','function WaEco({game:g,screen:s,apply:ap,goCase:goCase}){')
+          # 2 go helper + tile wrapper + detail button
+          rep('let bBtn=W("button",{type:"button",className:"wa-mallbtn wa-bldbtn"',
+           'let goTo=k=>{try{let it=WA_ITEMS[k],cu=WA_CU[it.mission];if(window.__wa3iCV&&window.__wa3iCV.indexOf("play:")===0&&window.__wa3iCV!=="play:"+it.mission){if(cu){window.__wa3iForce=it.mission;window.__wa3iForceIn=window.__wa3iCV.slice(5);window.__wa3iTp={c:window.__wa3iForceIn,at:cu.at};setBld(!1);setSel(null);setToast("حطيتلك علامة الاستخدام هنا في المهمة الشغالة، من غير ما تخسر حاجة. وصّلتك جنب المكان المعلّم. اضغط «"+cu.label+"».");setTimeout(()=>setToast(null),6500)}else{setBld(!1);setSel(null);if(window.__wa3iExitCase){window.__wa3iExitCase();window.__wa3iExitCase=null}if(goCase)setTimeout(()=>goCase(it.mission),60);setToast("خرجنا من المهمة الشغالة وحفظنا تقدمك. ارجعلها من «كمّل رحلة المدن» في أي وقت.");setTimeout(()=>setToast(null),6000)}return}setBld(!1);setSel(null);if(cu)window.__wa3iTp={c:it.mission,at:cu.at};if(goCase)goCase(it.mission);setToast(cu?"فتحنا لك المهمة. وصّلتك جنب المكان المعلّم. اضغط «"+cu.label+"».":"فتحنا لك المهمة.");setTimeout(()=>setToast(null),5500)}catch(_){}};'
+           'let bBtn=W("button",{type:"button",className:"wa-mallbtn wa-bldbtn"')
+          rep('W("div",{className:"wa-notes"},W("button",{type:"button",className:"wa-btn ghost","data-bld-back":"1",onClick:()=>setSel(null)},"رجوع للمشتريات")))',
+              'W("div",{className:"wa-notes"},W("button",{type:"button",className:"wa-btn","data-bld-go":sk,onClick:()=>goTo(sk)},"استخدم"),W("button",{type:"button",className:"wa-btn ghost","data-bld-back":"1",onClick:()=>setSel(null)},"رجوع للمشتريات")))')
+          rep('owned.map(k=>{let u=!!(g.used&&g.used[k]);return W("button",{type:"button",className:"wa-bcell"+(u?" used":""),key:k,"data-bld-tile":k,onClick:()=>setSel(k)},u&&W("span",{className:"wa-ok"},"✓"),ico(k),W("small",null,WA_ITEMS[k].name))})',
+              'owned.map(k=>{let u=!!(g.used&&g.used[k]);return W("div",{className:"wa-bwrap",key:k},W("button",{type:"button",className:"wa-bcell"+(u?" used":""),"data-bld-tile":k,onClick:()=>setSel(k)},u&&W("span",{className:"wa-ok"},"✓"),ico(k),W("small",null,WA_ITEMS[k].name)),W("button",{type:"button",className:"wa-bgo","data-bld-go":k,onClick:()=>goTo(k)},"استخدم"))})')
+          # 3 f3 prop
+          rep('WaEco,{game:t,screen:l.name,apply:R=>{let J={...m.current,...R};m.current=J,n(J)}}',
+              'WaEco,{game:t,screen:l.name,goCase:R=>{if(!/^c\d/.test(R)){M.current="map",z(R);return}window.__wa3iGoCase=R;if(l.name!=="cities")x({name:"cities"});else window.dispatchEvent(new Event("wa3i-go"))},apply:R=>{let J={...m.current,...R};m.current=J,n(J)}}')
+          # 3a tp
+          rep('window.__wa3iCityHook=function(t,list){try{window.__wa3iRT=t;','window.__wa3iCityHook=function(t,list){try{window.__wa3iRT=t;let tp=window.__wa3iTp;if(tp&&tp.c===t.caseId&&t.player){let nw=Date.now();if(!tp.u)tp.u=nw+1800;t.player.x=tp.at[0];t.player.z=tp.at[1]+1.1;if(nw>tp.u)window.__wa3iTp=null}')
+          # 3b hook
+          rep('let cu=WA_CU[t.caseId];if(!cu){window.__wa3iUseNear=null;return}let own=!!(window.__wa3iItems&&window.__wa3iItems[cu.k]),used=!!(window.__wa3iUsedMap&&window.__wa3iUsedMap[cu.k]);if(used){list.push({t:cu.prop,at:cu.at});window.__wa3iUseNear=null}else if(own){list.push({t:"wmark",at:cu.at});let d=Math.hypot(t.player.x-cu.at[0],t.player.z-cu.at[1]);window.__wa3iUseNear=d<2.8?{k:cu.k,label:cu.label,done:cu.done}:null}else window.__wa3iUseNear=null}catch(_){}};',
+           'let ks=[t.caseId];if(window.__wa3iForce&&window.__wa3iForce!==t.caseId)ks.push(window.__wa3iForce);let nr=null;for(let kk of ks){let cu=WA_CU[kk];if(!cu)continue;let own=!!(window.__wa3iItems&&window.__wa3iItems[cu.k]),used=!!(window.__wa3iUsedMap&&window.__wa3iUsedMap[cu.k]);if(used)list.push({t:cu.prop,at:cu.at});else if(own){list.push({t:"wmark",at:cu.at});let d=Math.hypot(t.player.x-cu.at[0],t.player.z-cu.at[1]);if(d<2.8&&!nr)nr={k:cu.k,label:cu.label,done:cu.done}}}window.__wa3iUseNear=nr}catch(_){}};')
+          # 4 u3
+          rep('u=(0,Mi.useRef)(i);u.current=i;','u=(0,Mi.useRef)(i);u.current=i;(0,Mi.useEffect)(()=>{let h=()=>f(a=>a+1);window.addEventListener("wa3i-go",h);return()=>{window.removeEventListener("wa3i-go",h);window.__wa3iCV=""}},[]);')
+          rep('switch(c.v){case"play":{let h=c.practice?r.current:x;',
+              'window.__wa3iCV=c.v+":"+(c.id||"");window.__wa3iExitCase=()=>{c.practice||m();p({v:"map",unlocked:null})};if(window.__wa3iForce&&!(c.v==="play"&&c.id===window.__wa3iForceIn))window.__wa3iForce=null;if(window.__wa3iGoCase&&c.v==="map"){let gg=window.__wa3iGoCase;window.__wa3iGoCase=null;setTimeout(()=>v(gg),0)}else if(window.__wa3iGoCase&&c.v==="play"&&c.id===window.__wa3iGoCase)window.__wa3iGoCase=null;switch(c.v){case"play":{let h=c.practice?r.current:x;')
+          css='<style id="wa-go-css">.wa-bwrap{display:flex;flex-direction:column;gap:5px}.wa-bwrap .wa-bcell{flex:1}.wa-bgo{background:#f4c35a;color:#2b2208;border:0;border-radius:9px;padding:6px 4px;font-weight:800;font-size:.74rem;font-family:inherit;cursor:pointer}.wa-bdet .wa-notes{display:flex;gap:8px;flex-wrap:wrap}</style>'
+          rep('</head>',css+'</head>')
+          # 5 mall hardening: no roundRect dependence, RO fallback, draw try/catch with beta error badge
+          rep("let rect=(x,y,w,h,col,r=0)=>{ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};",
+              "let rr=(x,y,w,h,r)=>{if(ctx.roundRect){ctx.roundRect(x,y,w,h,r);return}let m=Math.max(0,Math.min(r,Math.min(w,h)/2));ctx.moveTo(x+m,y);ctx.lineTo(x+w-m,y);ctx.arcTo(x+w,y,x+w,y+m,m);ctx.lineTo(x+w,y+h-m);ctx.arcTo(x+w,y+h,x+w-m,y+h,m);ctx.lineTo(x+m,y+h);ctx.arcTo(x,y+h,x,y+h-m,m);ctx.lineTo(x,y+m);ctx.arcTo(x,y,x+m,y,m);ctx.closePath()};let rect=(x,y,w,h,col,r=0)=>{ctx.fillStyle=col;ctx.beginPath();if(r>0)rr(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill()};")
+          for _old,_new in [
+           ("ctx.beginPath();ctx.roundRect(-24,-58,48,34,8);ctx.fill();","ctx.beginPath();rr(-24,-58,48,34,8);ctx.fill();"),
+           ("ctx.beginPath();ctx.roundRect(-20,-62,40,36,8);ctx.fill();","ctx.beginPath();rr(-20,-62,40,36,8);ctx.fill();"),
+           ("ctx.beginPath();ctx.roundRect(-20,-96,40,46,10);ctx.fill();","ctx.beginPath();rr(-20,-96,40,46,10);ctx.fill();")]:
+              rep(_old,_new)
+          rep("let ro=new ResizeObserver(rs);ro.observe(c);",
+              "let ro=null;if(window.ResizeObserver){ro=new ResizeObserver(rs);ro.observe(c)}else{window.addEventListener(\"resize\",rs)};")
+          rep("return()=>{cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener(\"keydown\",kd);window.removeEventListener(\"keyup\",ku)}",
+              "return()=>{cancelAnimationFrame(raf);if(ro)ro.disconnect();else window.removeEventListener(\"resize\",rs);window.removeEventListener(\"keydown\",kd);window.removeEventListener(\"keyup\",ku)}")
+          rep("draw();raf=requestAnimationFrame(loop)",
+              "try{draw();S.err=0}catch(ex){S.err=(S.err||0)+1;window.__wa3iMallErr=String(ex&&ex.message||ex);if(!S.errShown){S.errShown=1;try{let d=document.createElement(\"div\");d.style.cssText=\"position:fixed;bottom:6px;left:6px;right:6px;z-index:999;background:#7f1d1d;color:#fff;font-size:11px;padding:4px 8px;border-radius:8px;direction:ltr;text-align:left\";d.textContent=\"mall-err: \"+String(ex&&ex.message||ex);document.body.appendChild(d)}catch(_){}}}raf=requestAnimationFrame(loop)")
+          open("ios-install.html","w",encoding="utf8").write(s)
+          print(len(src),len(s))
+          PYEOF
+          python3 mk2.py
+          test "$(md5sum index.html | cut -d' ' -f1)" = "fad2cf4a2e0ec90456f13467955e8302"
+          test "$(md5sum ios-install.html | cut -d' ' -f1)" = "c357ede7d04bf9cfc384f9560ff18521"
+          rm mk.py mk2.py index.html.bak ios-install.html.bak
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html ios-install.html
+          git commit -m "Live: go5 (mall hardening + purchases استخدم flow)"
+          git push
