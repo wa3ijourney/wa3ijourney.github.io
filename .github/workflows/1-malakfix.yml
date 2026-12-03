@@ -1,0 +1,30 @@
+name: Malak sprite fix
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply the one-token fix to both pages
+        run: |
+          python3 - <<'PY'
+          old = 'F("malak","\u0645\u0644\u0643","\u0637\u0627\u0644\u0628\u0629","uniform"'.encode("utf-8")
+          new = 'F("malak","\u0645\u0644\u0643","\u0637\u0627\u0644\u0628\u0629","uni_girl"'.encode("utf-8")
+          for name in ("index.html", "ios-install.html"):
+              b = open(name, "rb").read()
+              assert b.count(old) == 1, (name, b.count(old))
+              out = b.replace(old, new)
+              assert len(out) == len(b) + 1
+              open(name, "wb").write(out)
+              print("patched", name, len(b), "->", len(out))
+          PY
+          git config user.name "wa3i-fix"
+          git config user.email "wa3i-fix@users.noreply.github.com"
+          git add index.html ios-install.html
+          git commit -m "Fix Malak sprite: girl student (index and ios-install)"
+          git push
