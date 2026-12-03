@@ -1,0 +1,216 @@
+name: One-time beta page build 6
+on:
+  push:
+    paths: ['.github/workflows/mkbeta6.yml']
+permissions:
+  contents: write
+jobs:
+  mk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build beta-go6.html from the live index.html (which is beta-go5)
+        run: |
+          test "$(md5sum index.html | cut -d' ' -f1)" = "fad2cf4a2e0ec90456f13467955e8302"
+          cat > mk.py <<'PYEOF'
+          import io
+          src = io.open('index.html', encoding='utf8').read()
+
+          def splice(s, start_marker, end_marker, new_block):
+              i = s.find(start_marker); assert i >= 0, start_marker[:60]
+              j = s.find(end_marker, i); assert j > i, end_marker[:60]
+              return s[:i] + new_block + s[j:]
+
+          NEW_TRANS = '''/* ---------- 1) real transition: cafe invite -> travel -> arrival (scene, not messages) ---------- */
+          function heroName(){return heroIsNoor()?'نور':'أنس'}
+          function sprApi(){return window.__waSpr&&window.__waSpr()}
+          function drawSpr(ctx,p,t){var api=sprApi();if(!api)return;try{var s=135*(p.sc||1)/api.Ga(p.s);ctx.globalAlpha=p.al==null?1:p.al;api.Pl(ctx,{x:p.x,y:p.y,face:p.face||'down',moving:!!p.walking,walk:p.walk||0},p.s,{t:t+(p.ph||0),state:'normal',scale:s});ctx.globalAlpha=1}catch(e){ctx.globalAlpha=1}}
+          function rr2(ctx,x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.fill()}
+          function palm(ctx,x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle='#5b3f2a';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(6,-34,2,-62);ctx.stroke();ctx.strokeStyle='#2f7d4f';ctx.lineWidth=5;for(var a=0;a<5;a++){var an=-.35-a*.5;ctx.beginPath();ctx.moveTo(2,-62);ctx.quadraticCurveTo(2+Math.cos(an)*30,-62+Math.sin(an)*30-8,2+Math.cos(an)*52,-62+Math.sin(an)*52+12);ctx.stroke()}ctx.restore()}
+          function stage(){var r=open();r.innerHTML='';var stg=el('div','wa-an-stage');var cv=el('canvas');cv.className='wa-an-cv';stg.appendChild(cv);r.appendChild(stg);return{stg:stg,cv:cv}}
+          function capBar(stg){var c=el('div','wa-an-cap');stg.appendChild(c);return c}
+          function capSay(c,who,text,label,fn){c.innerHTML='';var row=el('div','wa-an-say');row.appendChild(el('span','wa-an-who',who));row.appendChild(el('p','wa-an-text',text));c.appendChild(row);c.appendChild(btn(label||(window.__wa3iFem&&__wa3iFem()?'كمّلي':'كمّل'),'gold',fn))}
+          function openTransition(){
+           var S=stage(),cv=S.cv,stg=S.stg,ctx=cv.getContext('2d');
+           var W=0,H=0,d=Math.min(2,window.devicePixelRatio||1);
+           function fit(){var r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+           fit();
+           var my=root,t0=performance.now();
+           var rash={s:'sheikh',x:-60,y:0,face:'right',walking:true,walk:0,sc:.92,ph:.7};
+           var A={s:'anas',x:0,y:0,face:'right',sc:.92,ph:0},N={s:'noor',x:0,y:0,face:'left',sc:.92,ph:2.1};
+           function cafe(t){
+            var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b2a52');g.addColorStop(.60,'#14224a');g.addColorStop(.605,'#3a2c22');g.addColorStop(1,'#241a13');
+            ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+            rr2(ctx,W*.07,H*.09,W*.86,H*.28,14,'rgba(255,224,138,.07)');
+            ctx.fillStyle='rgba(255,224,138,.16)';ctx.font='700 15px sans-serif';ctx.textAlign='center';ctx.direction='rtl';ctx.fillText('القعدة الأخيرة',W/2,H*.09+26);
+            var ty=H*.58;
+            ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(W/2,ty+60,124,14,0,0,7);ctx.fill();
+            A.x=W/2-60;A.y=ty-24;N.x=W/2+60;N.y=ty-24;
+            drawSpr(ctx,A,t);drawSpr(ctx,N,t);
+            ctx.fillStyle='#5b3f2a';ctx.beginPath();ctx.ellipse(W/2,ty,124,36,0,0,7);ctx.fill();
+            ctx.fillStyle='#6b4c33';ctx.beginPath();ctx.ellipse(W/2,ty-6,124,36,0,0,7);ctx.fill();
+            ctx.fillStyle='#f6f1e4';ctx.fillRect(W/2-36,ty-24,15,13);ctx.fillRect(W/2+21,ty-24,15,13);
+            var tx=W*.17;
+            if(rash.walking){rash.x+=1.6+rash.x*0.012;rash.walk+=.13;if(rash.x>=tx){rash.x=tx;rash.walking=false;rash.walk=0}}
+            rash.y=ty-24;
+            drawSpr(ctx,rash,t);
+           }
+           function frame(now){if(root!==my||!document.body.contains(my))return;var t=(now-t0)/1000;
+            ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);cafe(t);
+            requestAnimationFrame(frame)}
+           requestAnimationFrame(frame);
+           var cap=capBar(stg);
+           capSay(cap,'الحاج رشاد','أنس ونور! سمعت عن اللي عملتوه في المدن الست. حي النخيل كله مستنيكم.',null,function(){
+            capSay(cap,heroName(),'حي النخيل؟ الحي اللي كله بيتكلم عنه؟',null,function(){
+             capSay(cap,'الحاج رشاد','فيه ٣ قضايا مستنياكم هناك، مخصوص ليكم انتوا. يلا بينا، العربية مستنية.','يلا بينا',function(){
+              travel(S,function(){arrive(S)})})})});
+          }
+          function travel(S,done){
+           var stg=S.stg,cv=S.cv,ctx=cv.getContext('2d');
+           var cap=stg.querySelector('.wa-an-cap');if(cap)cap.parentNode.removeChild(cap);
+           var r=cv.getBoundingClientRect(),W=r.width,H=r.height,d=Math.min(2,window.devicePixelRatio||1);
+           var my=root,t0=performance.now(),DUR=5.6;
+           var A={s:'anas',face:'right',sc:.8,ph:0},N={s:'noor',face:'right',sc:.8,ph:1.7};
+           function frame(now){if(root!==my||!document.body.contains(my))return;
+            var t=(now-t0)/1000,k=t/DUR;
+            ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);
+            var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0e1c44');g.addColorStop(1,'#1b2a52');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+            var hor=H*.60,off=t*95;
+            ctx.fillStyle='#0a1430';
+            for(var i=-1;i<8;i++){var bx=W-((off*.35+i*130)%(W+260))-130;var bh=40+((i*37)%46);ctx.fillRect(bx,hor-bh,70,bh)}
+            for(var j=-1;j<6;j++){var px=W-((off*.7+j*210)%(W+420))-210;palm(ctx,px,hor,0.9)}
+            ctx.fillStyle='#23304f';ctx.fillRect(0,hor,W,H-hor);
+            ctx.strokeStyle='#f5c46b';ctx.lineWidth=4;ctx.setLineDash([26,22]);ctx.lineDashOffset=-off*2.2;
+            ctx.beginPath();ctx.moveTo(0,hor+(H-hor)*.6);ctx.lineTo(W,hor+(H-hor)*.6);ctx.stroke();ctx.setLineDash([]);
+            var cx=W*.5-95,cy=hor+(H-hor)*.38;
+            ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx+95,cy+58,105,12,0,0,7);ctx.fill();
+            ctx.fillStyle='#101010';ctx.beginPath();ctx.arc(cx+42,cy+54,15,0,7);ctx.arc(cx+148,cy+54,15,0,7);ctx.fill();
+            rr2(ctx,cx+28,cy-28,120,26,8,'#bfe3ff');
+            A.x=cx+62;A.y=cy+42;N.x=cx+126;N.y=cy+42;
+            drawSpr(ctx,A,t);drawSpr(ctx,N,t);
+            rr2(ctx,cx,cy+8,190,40,12,'#c94f38');
+            rr2(ctx,cx+162,cy+14,28,26,8,'#a83e2c');
+            ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(cx+8,cy+14,10,6);
+            ctx.strokeStyle='#999';ctx.lineWidth=3;
+            for(var w2=0;w2<2;w2++){var wx=w2?cx+148:cx+42;for(var sp=0;sp<3;sp++){var an=t*9+sp*2.1;ctx.beginPath();ctx.moveTo(wx,cy+54);ctx.lineTo(wx+Math.cos(an)*10,cy+54+Math.sin(an)*10);ctx.stroke()}}
+            ctx.fillStyle='rgba(255,255,255,.10)';ctx.font='700 14px sans-serif';ctx.textAlign='center';ctx.direction='rtl';
+            ctx.fillText('الطريق لحي النخيل...',W/2,34);
+            if(k>=1){done();return}
+            requestAnimationFrame(frame)}
+           requestAnimationFrame(frame)}
+          function arrive(S){
+           var stg=S.stg;
+           var ov=el('div','wa-an-arr');
+           ov.innerHTML='<div class="citytitle arrive"><small>آخر الطريق</small><h1>حي النخيل</h1><p>أهاليه مستنية بطلها الجديد</p></div>';
+           var ac=el('div','wa-an-actions');
+           ac.appendChild(btn('يلا ندخل الحي','gold',function(){var s=st();s.arrived=true;s.transSeen=true;put(s);gotoNakheel()}));
+           ac.appendChild(btn('لأ، هستنى شوية','ghost',close));
+           ov.appendChild(ac);stg.appendChild(ov);
+          }
+          '''
+
+          NEW_CASES = '''var CASES={
+           n1:{title:'القضية ١: إشاعة مية المدرسة',lines:function(){var h=heroName();return[
+            ['الحاج رشاد','يا '+h+'! الجروب ولّع: «مية المدرسة فيها حاجة والولاد بتعب»!'],
+            [h,'اهدي يا حاج رشاد. فتكر أول مدينة؟ الخبر بيتنقل أسرع من الحقيقة.'],
+            ['الحاج رشاد','عندك حق. طيب نعمل إيه دلوقتي؟']]},
+            choices:[
+             {t:'أنشر التحذير في كل الجروبات بسرعة',r:'التحذير انتشر... وبعدها طلعت المية سليمة والموضوع كان فهم غلط. الناس اتلخبطت والمدرسة اتصدمت فينا.',ok:false},
+             {t:'أسأل إدارة المدرسة وأشوف نتيجة التحليل الأول',r:'سألنا الإدارة، طلبوا عينة رسمية، والنتيجة طلعت سليمة. طمّنا الناس بمعلومة مؤكدة بدل الإشاعة.',ok:true}],
+            lesson:'اللي اتعلمناه: نتأكد الأول، وبعدين نتكلم. المعلومة المؤكدة أقوى من ألف تحذير.'},
+           n2:{title:'القضية ٢: ميزانية فرح الجنينة',lines:function(){var h=heroName();return[
+            ['عم سعيد','الحي عاوز يعمل فرح صغير في الجنينة، ومدينا مبلغ محدود يا '+h+'.'],
+            [h,'طيب نصرفه إزاي؟ الفرح محتاج حاجات كتير.'],
+            ['عم سعيد','وأنا سامع إنك في رحلتك اتعلمت إن الفلوس ليها عقل... نوزعها صح.']]},
+            choices:[
+             {t:'أشتري أول حاجة تعجبني وخلاص',r:'اشترينا زينة غالية في أول يوم... ولقينا الفلوس خلصت قبل الأكل والكراسي. الفرح اتأجل.',ok:false},
+             {t:'أعمل ميزانية وأقارن الأسعار قبل ما أشتري',r:'قسمنا المبلغ: أكل وكراسي وزينة، وقارنّا الأسعار في ٣ محلات. الفرح تم بالمبلغ وفضل منه!',ok:true}],
+            lesson:'اللي اتعلمناه: الميزانية مش بخل، دي خطة بتخلي الفرح يتم.'},
+           n3:{title:'القضية ٣: رسالة الجايزة',lines:function(){var h=heroName();return[
+            ['الحاجة زينب','يا '+h+'! وصلتني رسالة: «مبروك! كسبت جايزة، ابعت الكود اللي هييجيلك»!'],
+            [h,'كود؟ ده كلام النصابين اللي شفناهم في رحلتنا.'],
+            ['الحاجة زينب','الحقيني قبل ما أعمل حاجة!']]},
+            choices:[
+             {t:'الجايزة حلوة... أساعدها تبعت الكود بسرعة',r:'الكود اتبعت... واتسرق رصيدها ومحفظتها. حاجة زينب زعلت أوي وكان ممكن نمنعها.',ok:false},
+             {t:'أقولها دي محاولة نصب وأساعدها تبلّغ',r:'شرحنا لها إن الجهة الرسمية مابتطلبش كود أبدًا، وبلّغنا عن الرقم. حاجة زينب بقت فاهمة وبتنصح جيرانها.',ok:true}],
+            lesson:'اللي اتعلمناه: مفيش جهة محترمة تطلب كود على التليفون. ونسأل ونطمن بعض.'}};
+          '''
+
+          NEW_BOOT = '''/* ---------- boot: auto-enter Nakheel after transition, then ask to play ---------- */
+          function askPlay(){var s=st();if(s._asked||casesDone()>=3)return;s._asked=true;put(s);
+           var body=sheet('حي النخيل');
+           body.appendChild(el('p','wa-an-text','الحاج رشاد: وصلنا! ال٣ قضايا مستنيانه في الحي. '+(heroIsNoor()?'عايزة تلعبي؟':'عايز تلعب؟')));
+           body.appendChild(btn('يلا نلعب','gold',function(){close();openCases()}));
+           body.appendChild(btn('خلاص','ghost',close))}
+          function afterEnter(){var n=0;var iv=setInterval(function(){n++;
+           var tut=[].slice.call(document.querySelectorAll('button')).some(function(x){return (x.innerText||'').indexOf('ارجع للساحة')>=0&&x.offsetParent!==null});
+           if(!tut||n>30){clearInterval(iv);askPlay()}},800)}
+          function boot(){var s=st();if(!s._goto)return;s._goto=false;put(s);
+           var tries=0;var iv=setInterval(function(){tries++;
+            var b=[].slice.call(document.querySelectorAll('button')).find(function(x){var t=x.innerText||'';return t.indexOf('كمّل في الحي')>=0||t.indexOf('ادخل حي النخيل')>=0});
+            if(b){clearInterval(iv);b.click();afterEnter()}else if(tries>20)clearInterval(iv)},400)}
+          /* الحاج رشاد shows up right after the final gathering ends */
+          function cafeCTA(){try{
+           if(!journeyDone()||st().arrived)return;
+           if(document.querySelector('[data-anrt]'))return;
+           var b=[].slice.call(document.querySelectorAll('button')).find(function(x){return (x.innerText||'').indexOf('شوف القعدة تاني')>=0&&x.offsetParent!==null});
+           if(!b)return;
+           var n=document.createElement('button');n.type='button';n.className=b.className;n.setAttribute('data-anrt','1');
+           n.textContent='الحاج رشاد وصل: روحوا حي النخيل';
+           n.addEventListener('click',function(){openTransition()});
+           b.parentNode.insertBefore(n,b);
+          }catch(e){}}
+          new MutationObserver(function(){cafeCTA()}).observe(document.documentElement,{childList:true,subtree:true});
+          '''
+
+          NEW_CSS = '''
+          .wa-an-stage{position:relative;width:100%;max-width:430px;height:min(84vh,700px);border-radius:16px;overflow:hidden;border:1px solid #31457c;background:#0b1330;direction:rtl}
+          .wa-an-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+          .wa-an-cap{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(8,16,38,.94);border:1px solid #31457c;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
+          .wa-an-arr{position:absolute;inset:0;background:rgba(11,19,48,.94);display:flex;flex-direction:column;justify-content:center;z-index:2}
+          .wa-an-arr .citytitle,.wa-an-arr .citytitle.arrive{position:static;margin:0 auto}
+          .wa-an-actions{position:absolute;left:14px;right:14px;bottom:16px;display:flex;flex-direction:column;gap:8px}
+          '''
+
+          # 1) replace the transition block (up to gotoNakheel)
+          src = splice(src,
+            '/* ---------- 1) transition scene (after the cafe) ---------- */',
+            'function gotoNakheel()',
+            NEW_TRANS)
+          # 2) replace CASES (up to openCases)
+          src = splice(src, 'var CASES={', 'function openCases', NEW_CASES)
+          # 3) playCase must call c.lines() (now a function)
+          old_pl = "function playCase(id){var c=CASES[id];var body=sheet(c.title);\n lines(body,c.lines,function(){askChoice(body,id,c)})}"
+          new_pl = "function playCase(id){var c=CASES[id];var body=sheet(c.title);\n lines(body,typeof c.lines==='function'?c.lines():c.lines,function(){askChoice(body,id,c)})}"
+          assert src.count(old_pl) == 1
+          src = src.replace(old_pl, new_pl, 1)
+          # 4) gendered singular prompt
+          old_q = "body.appendChild(el('p','wa-an-text','تعملوا إيه؟'));"
+          assert src.count(old_q) == 1
+          src = src.replace(old_q, "body.appendChild(el('p','wa-an-text',heroIsNoor()?'تعملي إيه؟':'تعمل إيه؟'));", 1)
+          # 5) retry button singular
+          assert src.count("'نرجع نحاول'") == 1
+          src = src.replace("'نرجع نحاول'", "'أرجع أحاول'", 1)
+          # 6) boot block
+          src = splice(src,
+            '/* ---------- boot: auto-enter Nakheel after transition ---------- */',
+            "if(document.readyState==='loading')",
+            NEW_BOOT)
+          # 7) CSS append
+          anchor = ".wa-an-banq{line-height:0;background:#10204a}.wa-an-bcv{width:100%;height:320px;display:block;touch-action:pan-y}"
+          assert src.count(anchor) == 1
+          src = src.replace(anchor, anchor + NEW_CSS, 1)
+
+          io.open('beta-go6.html', 'w', encoding='utf8').write(src)
+          import hashlib
+          print('beta-go6 written, md5', hashlib.md5(src.encode('utf8')).hexdigest())
+
+          PYEOF
+          python3 mk.py
+          test "$(md5sum beta-go6.html | cut -d' ' -f1)" = "a2b0fbdd8d06532f5f55e7461c3e115e"
+          rm mk.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add beta-go6.html
+          git commit -m "Add beta page 6 (Nakheel: real cafe invite + travel + arrival, hero-led cases)"
+          git push
