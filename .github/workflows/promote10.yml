@@ -1,0 +1,24 @@
+name: promote-go10
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/promote10.yml']
+permissions:
+  contents: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy verified build over live pages
+        run: |
+          set -e
+          [ "$(md5sum 1-beta-go10.html | cut -d' ' -f1)" = "fd5fc86117526414158262b76d665c0e" ]
+          [ "$(md5sum 3-beta-ios10.html | cut -d' ' -f1)" = "9dedf14b44465d7b7531a03f321b66be" ]
+          cp 1-beta-go10.html index.html
+          cp 3-beta-ios10.html ios-install.html
+          git config user.name "wa3i-release"
+          git config user.email "wa3i-release@users.noreply.github.com"
+          git add index.html ios-install.html
+          git commit -m "Promote go10 (cafe button always shows) to live"
+          git push
