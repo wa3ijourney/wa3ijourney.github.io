@@ -1,0 +1,27 @@
+name: repoint-notice-pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/repoint.yml']
+permissions:
+  contents: write
+jobs:
+  repoint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: point the 9 retired notice pages at build 107
+        run: |
+          set -e
+          for f in 1-index 1-stage-v7 2-beta 2-index 2-stage-beta3 2-stage-v9 3-stage-full12 4-stage-fix1 app; do
+            test "$(md5sum $f.html | cut -d' ' -f1)" = "b3e5b7cd10d501d7a7bd8619b1a1aa66"
+            test "$(grep -o 'android-build-104' $f.html | wc -l)" = "2"
+            sed -i 's/android-build-104/android-build-107/g' $f.html
+            test "$(grep -o 'android-build-107/waei.apk' $f.html | wc -l)" = "2"
+          done
+          git config user.name "wa3i-release"
+          git config user.email "wa3i-release@users.noreply.github.com"
+          git add 1-index.html 1-stage-v7.html 2-beta.html 2-index.html 2-stage-beta3.html 2-stage-v9.html 3-stage-full12.html 4-stage-fix1.html app.html
+          git commit -m "Point retired notice pages at build 107"
+          git push
