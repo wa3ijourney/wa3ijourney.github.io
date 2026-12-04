@@ -1,0 +1,57 @@
+name: promote-go12
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/promote12.yml']
+permissions:
+  contents: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch live pages (go10 to go12, ios10 to ios12) and verify
+        run: |
+          set -e
+          [ "$(md5sum index.html | cut -d' ' -f1)" = "fd5fc86117526414158262b76d665c0e" ]
+          [ "$(md5sum ios-install.html | cut -d' ' -f1)" = "9dedf14b44465d7b7531a03f321b66be" ]
+          cat > /tmp/patch12.py <<'PYEOF'
+          import sys
+          src,dst=sys.argv[1],sys.argv[2]
+          t=open(src,encoding='utf8').read()
+          def rep(old,new):
+              global t
+              assert t.count(old)==1,(old[:50],t.count(old))
+              t=t.replace(old,new)
+          # A: expose the latest city context
+          rep(',wa=ki(t,gn("m12"));return(0,ce.jsxs)("div",{className:"city"',',wa=ki(t,gn("m12")),__wc=(window.__waCtx=()=>({l:l,t:t,Xt:Xt,ol:ol,zd:zd,Wt:Wt}));return(0,ce.jsxs)("div",{className:"city"')
+          # B: locked banner becomes tappable
+          rep('disabled:!!wa,onClick:()=>{if(NsPick(e)){V("خلّصي المهمة الحالية الأول.");return}l("m12")}','onClick:()=>{if(NsPick(e)){V("خلّصي المهمة الحالية الأول.");return}if(wa){try{if(window.__waPickCase&&window.__waPickCase())return}catch(_){}return}l("m12")}')
+          # E: smaller switch button, bottom right
+          rep(".wa-pa-btn{position:fixed;left:10px;top:152px;z-index:60;background:#f4c35a;color:#1b1020;border:0;border-radius:14px;padding:8px 12px;font:700 13px/1.1 inherit;font-family:inherit;box-shadow:0 3px 0 #b48a2a}.wa-pa-btn small{display:block;font-weight:500;font-size:10px;margin-top:2px}",
+           ".wa-pa-btn{position:fixed;right:10px;left:auto;top:auto;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:60;background:#f4c35a;color:#1b1020;border:0;border-radius:12px;padding:5px 9px;font:700 11px/1.1 inherit;font-family:inherit;box-shadow:0 2px 0 #b48a2a}.wa-pa-btn small{display:none}.cityview:has([data-city=final]) .finalcall.wa-an{transform:translateX(-50%) translateY(-60px)}.cityview:has(.nextstep) .finalcall{bottom:250px !important}")
+          # F: after switching, offer the first case
+          rep("var s=st();s.playAs=v;put(s);_jd.t=0;close();setTimeout(function(){try{window.dispatchEvent(new Event('resize'))}catch(e){}},50)}))}",
+           "var s=st();s.playAs=v;put(s);_jd.t=0;setTimeout(function(){try{window.dispatchEvent(new Event('resize'))}catch(e){}},50);if(!v){close();return}body.innerHTML='';body.appendChild(el('p','wa-an-text','تم التبديل ✓'));body.appendChild(btn('روح للمهمة','gold',function(){close();setTimeout(function(){try{window.__waPickCase()}catch(e){}},80)}));body.appendChild(btn('بعدين','',function(){close()}))}))}")
+          # C: case picker
+          rep("function openPA(){","""window.__waPickCase=function(){var c=window.__waCtx&&window.__waCtx();if(!c)return false;
+           var left=c.zd.filter(function(z){return c.ol(c.t,z)<1});if(!left.length)return false;
+           var body=sheet('القضايا المتاحة دلوقتي');
+           body.appendChild(el('p','wa-an-text','كل قضية في ركن من الحي. دوس على قضية تفتح معاك على طول.'));
+           left.forEach(function(z){var m=c.Xt.find(function(x){return x.zone===z&&!c.t.completed[x.id]});if(!m)return;
+            body.appendChild(btn((c.Wt[z]&&c.Wt[z].name?c.Wt[z].name+': ':'')+m.title,'',function(){close();setTimeout(function(){try{c.l(m.id)}catch(e){}},80)}))});
+           body.appendChild(btn('إلغاء','',function(){close()}));return true};
+          function openPA(){""")
+          open(dst,'w',encoding='utf8').write(t)
+          PYEOF
+          python3 /tmp/patch12.py index.html /tmp/go12.html
+          python3 /tmp/patch12.py ios-install.html /tmp/ios12.html
+          [ "$(md5sum /tmp/go12.html | cut -d' ' -f1)" = "9538f750d0b1be4f7422ad4c042a0cca" ]
+          [ "$(md5sum /tmp/ios12.html | cut -d' ' -f1)" = "769a653ea0ceafcb4025303c0b3a583b" ]
+          cp /tmp/go12.html index.html
+          cp /tmp/ios12.html ios-install.html
+          git config user.name "wa3i-release"
+          git config user.email "wa3i-release@users.noreply.github.com"
+          git add index.html ios-install.html
+          git commit -m "Promote go12 (tappable cases banner, smaller switch button) to live"
+          git push
