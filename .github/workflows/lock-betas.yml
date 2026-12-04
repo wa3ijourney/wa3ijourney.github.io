@@ -1,0 +1,33 @@
+name: lock-betas-download-page
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/lock-betas.yml']
+permissions:
+  contents: write
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: replace every beta page with the download page and verify
+        run: |
+          set -e
+          [ "$(md5sum index.html | cut -d' ' -f1)" = "9538f750d0b1be4f7422ad4c042a0cca" ]
+          [ "$(md5sum ios-install.html | cut -d' ' -f1)" = "769a653ea0ceafcb4025303c0b3a583b" ]
+          cat > /tmp/lockpage.b64 <<'B64EOF'
+          PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImFyIiBkaXI9InJ0bCI+CjxoZWFkPgo8bWV0YSBjaGFyc2V0PSJVVEYtOCI+CjxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIGluaXRpYWwtc2NhbGU9MS4wLCB2aWV3cG9ydC1maXQ9Y292ZXIiPgo8dGl0bGU+2YjYp9i52Yo6INin2YTYsdit2YTYqSDigJQg2YbYs9iu2Kkg2KrYrNix2YrYqNmK2Kkg2YLYr9mK2YXYqTwvdGl0bGU+CjxzdHlsZT4KICAqIHsgbWFyZ2luOiAwOyBwYWRkaW5nOiAwOyBib3gtc2l6aW5nOiBib3JkZXItYm94OyB9CiAgYm9keSB7CiAgICBtaW4taGVpZ2h0OiAxMDB2aDsKICAgIG1pbi1oZWlnaHQ6IDEwMGR2aDsKICAgIGRpc3BsYXk6IGZsZXg7CiAgICBhbGlnbi1pdGVtczogY2VudGVyOwogICAganVzdGlmeS1jb250ZW50OiBjZW50ZXI7CiAgICBiYWNrZ3JvdW5kOiBsaW5lYXItZ3JhZGllbnQoMTYwZGVnLCAjMGUyYTFmIDAlLCAjMTQ1MzJkIDYwJSwgIzE2NjUzNCAxMDAlKTsKICAgIGZvbnQtZmFtaWx5OiAiU2Vnb2UgVUkiLCBUYWhvbWEsIEFyaWFsLCBzYW5zLXNlcmlmOwogICAgY29sb3I6ICNmMGZkZjQ7CiAgICBwYWRkaW5nOiAyNHB4OwogICAgcGFkZGluZy1ib3R0b206IG1heCgyNHB4LCBlbnYoc2FmZS1hcmVhLWluc2V0LWJvdHRvbSkpOwogIH0KICAuY2FyZCB7CiAgICBtYXgtd2lkdGg6IDQyMHB4OwogICAgd2lkdGg6IDEwMCU7CiAgICBiYWNrZ3JvdW5kOiByZ2JhKDI1NSwyNTUsMjU1LDAuMDgpOwogICAgYm9yZGVyOiAxcHggc29saWQgcmdiYSgyNTUsMjU1LDI1NSwwLjE4KTsKICAgIGJvcmRlci1yYWRpdXM6IDIwcHg7CiAgICBwYWRkaW5nOiAzMnB4IDI0cHg7CiAgICB0ZXh0LWFsaWduOiBjZW50ZXI7CiAgICBiYWNrZHJvcC1maWx0ZXI6IGJsdXIoNnB4KTsKICB9CiAgLnBhbG0geyBmb250LXNpemU6IDUycHg7IG1hcmdpbi1ib3R0b206IDEycHg7IH0KICBoMSB7IGZvbnQtc2l6ZTogMjRweDsgbWFyZ2luLWJvdHRvbTogNnB4OyB9CiAgLnN1YiB7IGZvbnQtc2l6ZTogMTVweDsgb3BhY2l0eTogMC44NTsgbWFyZ2luLWJvdHRvbTogMThweDsgfQogIHAgeyBmb250LXNpemU6IDE2cHg7IGxpbmUtaGVpZ2h0OiAxLjk7IG1hcmdpbi1ib3R0b206IDIycHg7IH0KICAuYW5uIHsgdGV4dC1hbGlnbjogcmlnaHQ7IGZvbnQtc2l6ZTogMTZweDsgbGluZS1oZWlnaHQ6IDEuODsgfQogIC5hbm4gLnQgeyBmb250LXdlaWdodDogYm9sZDsgbWFyZ2luOiAxMHB4IDA7IHRleHQtYWxpZ246IGNlbnRlcjsgfQogIC5hbm4gLmkgeyBtYXJnaW4tdG9wOiAxMnB4OyB9CiAgYS5kbCB7IGRpc3BsYXk6IGJsb2NrOyBkaXJlY3Rpb246IGx0cjsgdGV4dC1hbGlnbjogbGVmdDsgd29yZC1icmVhazogYnJlYWstYWxsOyBiYWNrZ3JvdW5kOiAjZmJiZjI0OyBjb2xvcjogIzFjMTkxNzsgZm9udC1zaXplOiAxNHB4OyBmb250LXdlaWdodDogYm9sZDsgdGV4dC1kZWNvcmF0aW9uOiBub25lOyBwYWRkaW5nOiAxMnB4IDE0cHg7IGJvcmRlci1yYWRpdXM6IDEycHg7IG1hcmdpbi10b3A6IDZweDsgfQo8L3N0eWxlPgo8L2hlYWQ+Cjxib2R5PgogIDxkaXYgY2xhc3M9ImNhcmQiPgogICAgPGRpdiBjbGFzcz0icGFsbSI+8J+MtDwvZGl2PgogICAgPGgxPtmI2KfYudmKOiDYp9mE2LHYrdmE2Kk8L2gxPgogICAgPGRpdiBjbGFzcz0ic3ViIj7Zhtiz2K7YqSDYqtis2LHZitio2YrYqSDZgtiv2YrZhdipPC9kaXY+CiAgICA8cD7Yp9mE2LXZgdit2Kkg2K/ZiiDZg9in2YbYqiDZhtiz2K7YqSDYqtis2LHYqNipINmC2K/ZitmF2Kkg2YXZhiDYp9mE2YTYudio2KnYjCDZiNin2KrZgtmB2YTYqiDYrtin2YTYtSDYudi02KfZhiDZhdit2K/YtCDZitmE2LnYqCDZgdmK2YfYpyDYo9mIINmK2KPYq9ixINi52YTZiSDYqtmC2K/ZhdmDINin2YTZhdit2YHZiNi4LjwvcD4KICAgIDxkaXYgY2xhc3M9ImFubiI+CiAgICAgIDxkaXYgY2xhc3M9InQiPvCfjq4g2YTYudio2Kkg2YjYp9i52YogKFdBM0kpINio2YLYqiDZhdiq2KfYrdipINmE2YTYqtit2YXZitmEINi52YTZiSDYp9mE2YXZiNio2KfZitmEIPCfk7E8L2Rpdj4KICAgICAgPGRpdiBjbGFzcz0iaSI+2YTZiCDZhdmI2KjYp9mK2YTZgyBpUGhvbmUg2K3ZhdmR2YQg2KfZhNmE2LnYqNipINmF2YYg2YfZhtinOjwvZGl2PgogICAgICA8YSBjbGFzcz0iZGwiIGhyZWY9Imh0dHBzOi8vd2EzaWpvdXJuZXkuZ2l0aHViLmlvL2lvcy1pbnN0YWxsLmh0bWwiPmh0dHBzOi8vd2EzaWpvdXJuZXkuZ2l0aHViLmlvL2lvcy1pbnN0YWxsLmh0bWw8L2E+CiAgICAgIDxkaXYgY2xhc3M9ImkiPtmI2YTZiCDZhdmI2KjYp9mK2YTZgyBBbmRyb2lkINit2YXZkdmEINin2YTZhNi52KjYqSDZhdmGINmH2YbYpzo8L2Rpdj4KICAgICAgPGEgY2xhc3M9ImRsIiBocmVmPSJodHRwczovL2dpdGh1Yi5jb20vd2EzaWpvdXJuZXkvd2FlaS1hcHAvcmVsZWFzZXMvbGF0ZXN0L2Rvd25sb2FkL3dhZWkuYXBrIj5odHRwczovL2dpdGh1Yi5jb20vd2EzaWpvdXJuZXkvd2FlaS1hcHAvcmVsZWFzZXMvbGF0ZXN0L2Rvd25sb2FkL3dhZWkuYXBrPC9hPgogICAgICA8ZGl2IGNsYXNzPSJ0Ij7Yp9io2K/YoyDYsdit2YTYqtmDINmI2YPZhiDZiNin2LnZiiDwn5KZPC9kaXY+CiAgICA8L2Rpdj4KICA8L2Rpdj4KPC9ib2R5Pgo8L2h0bWw+Cg==
+          B64EOF
+          base64 -d /tmp/lockpage.b64 > /tmp/lockpage.html
+          [ "$(md5sum /tmp/lockpage.html | cut -d' ' -f1)" = "3beb43d3a5d0f239e72d7a15db6436c3" ]
+          for f in 1-18-beta16.html 1-19-beta17.html 1-21-beta19.html 1-5-beta3.html 1-6-beta4.html 1-8-beta6.html 1-beta-go1.html 1-beta-go10.html 1-beta-go11.html 1-beta-go8.html 1-beta-go9.html 1-beta-ios8.html 1-beta-ios9.html 1-index.html 1-stage-v7.html 2-20-beta18.html 2-beta-ios10.html 2-beta.html 2-index.html 2-stage-beta3.html 2-stage-v9.html 3-beta-ios10.html 3-stage-full12.html 4-beta-go7.html 4-stage-fix1.html beta-go2.html beta-go3.html beta-go5.html beta-go6.html beta.html app.html; do
+            cp /tmp/lockpage.html "$f"
+            [ "$(md5sum "$f" | cut -d' ' -f1)" = "3beb43d3a5d0f239e72d7a15db6436c3" ]
+          done
+          [ "$(md5sum index.html | cut -d' ' -f1)" = "9538f750d0b1be4f7422ad4c042a0cca" ]
+          [ "$(md5sum ios-install.html | cut -d' ' -f1)" = "769a653ea0ceafcb4025303c0b3a583b" ]
+          git config user.name "wa3i-release"
+          git config user.email "wa3i-release@users.noreply.github.com"
+          git add -A
+          git commit -m "Turn all beta pages into the download page (stable latest APK link)"
+          git push
