@@ -1,0 +1,24 @@
+name: promote-go9
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/promote9.yml']
+permissions:
+  contents: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy verified build over live pages
+        run: |
+          set -e
+          [ "$(md5sum 1-beta-go9.html | cut -d' ' -f1)" = "cf5898608e112fb077a9b9dfd1bb803b" ]
+          [ "$(md5sum 1-beta-ios9.html | cut -d' ' -f1)" = "48aa088eea63cb6ae1f7e24725fa37ba" ]
+          cp 1-beta-go9.html index.html
+          cp 1-beta-ios9.html ios-install.html
+          git config user.name "wa3i-release"
+          git config user.email "wa3i-release@users.noreply.github.com"
+          git add index.html ios-install.html
+          git commit -m "Promote go9 (cafe to Nakheel button) to live"
+          git push
