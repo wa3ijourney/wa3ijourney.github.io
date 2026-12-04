@@ -652,7 +652,7 @@ function boot(){var s=st();if(!s._goto)return;s._goto=false;put(s);
   if(b){clearInterval(iv);b.click();afterEnter()}else if(tries>20)clearInterval(iv)},400)}
 /* الحاج رشاد shows up right after the final gathering ends */
 function cafeCTA(){try{
- if(!journeyDone()||st().arrived)return;
+ if(!journeyDone())return;
  if(document.querySelector('[data-anrt]'))return;
  var b=[].slice.call(document.querySelectorAll('button')).find(function(x){return /شوفي? القعدة تاني/.test(x.innerText||'')&&x.offsetParent!==null});
  if(!b)return;
