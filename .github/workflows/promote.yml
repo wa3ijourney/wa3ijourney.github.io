@@ -1,0 +1,21 @@
+name: promote-go8
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy verified build over live pages
+        run: |
+          set -e
+          [ "$(md5sum 1-beta-go8.html | cut -d' ' -f1)" = "b333dd42a58e437848d582c4ff328059" ]
+          [ "$(md5sum 1-beta-ios8.html | cut -d' ' -f1)" = "9145dfccf37052599e98124712edd06b" ]
+          cp 1-beta-go8.html index.html
+          cp 1-beta-ios8.html ios-install.html
+          git config user.name "wa3i-release"
+          git config user.email "wa3i-release@users.noreply.github.com"
+          git add index.html ios-install.html
+          git commit -m "Promote go8 (play-as Anas/Nour) to live"
+          git push
