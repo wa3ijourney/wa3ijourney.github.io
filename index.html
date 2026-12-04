@@ -635,20 +635,20 @@ function askPlay(){var s=st();if(s._asked||casesDone()>=3)return;s._asked=true;p
  body.appendChild(btn('يلا نلعب','gold',function(){close();openCases()}));
  body.appendChild(btn('خلاص','ghost',close))}
 function afterEnter(){var n=0;var iv=setInterval(function(){n++;
- var tut=[].slice.call(document.querySelectorAll('button')).some(function(x){return (x.innerText||'').indexOf('ارجع للساحة')>=0&&x.offsetParent!==null});
+ var tut=[].slice.call(document.querySelectorAll('button')).some(function(x){return /ارجعي? للساحة/.test(x.innerText||'')&&x.offsetParent!==null});
  if(!tut||n>30){clearInterval(iv);askPlay()}},800)}
 function boot(){var s=st();if(!s._goto)return;s._goto=false;put(s);
  var tries=0;var iv=setInterval(function(){tries++;
-  var b=[].slice.call(document.querySelectorAll('button')).find(function(x){var t=x.innerText||'';return t.indexOf('كمّل في الحي')>=0||t.indexOf('ادخل حي النخيل')>=0});
+  var b=[].slice.call(document.querySelectorAll('button')).find(function(x){var t=x.innerText||'';return /كمّلي? في الحي/.test(t)||/ادخلي? حي النخيل/.test(t)});
   if(b){clearInterval(iv);b.click();afterEnter()}else if(tries>20)clearInterval(iv)},400)}
 /* الحاج رشاد shows up right after the final gathering ends */
 function cafeCTA(){try{
  if(!journeyDone()||st().arrived)return;
  if(document.querySelector('[data-anrt]'))return;
- var b=[].slice.call(document.querySelectorAll('button')).find(function(x){return (x.innerText||'').indexOf('شوف القعدة تاني')>=0&&x.offsetParent!==null});
+ var b=[].slice.call(document.querySelectorAll('button')).find(function(x){return /شوفي? القعدة تاني/.test(x.innerText||'')&&x.offsetParent!==null});
  if(!b)return;
  var n=document.createElement('button');n.type='button';n.className=b.className;n.setAttribute('data-anrt','1');
- n.textContent='الحاج رشاد وصل: روحوا حي النخيل';
+ n.textContent='روح لحي النخيل';
  n.addEventListener('click',function(){openTransition()});
  b.parentNode.insertBefore(n,b);
 }catch(e){}}
