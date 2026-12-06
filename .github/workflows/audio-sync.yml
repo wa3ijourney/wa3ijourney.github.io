@@ -1,18 +1,14 @@
 name: audio-sync
 
 # Drops recorded narration onto the site.
-# Add a case: create a release with an asset named <case>.zip (e.g. c02.zip)
-# whose clips are named <case>-<line>.m4a (c02-001.m4a ...). This workflow
-# unpacks it to audio/<case>/ and pushes. Nothing else to edit.
+# Add a case: upload <case>.zip into audio-src/ (clips named <case>-<line>.m4a).
+# This workflow unpacks it to audio/<case>/ and pushes. Nothing else to edit.
 
 on:
-  release:
-    types: [published]
+  push:
+    paths:
+      - 'audio-src/**'
   workflow_dispatch:
-    inputs:
-      tag:
-        description: "Release tag holding the audio zips (blank = latest release)"
-        required: false
 
 permissions:
   contents: write
@@ -27,25 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch audio zips from the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          IN_TAG: ${{ github.event.release.tag_name || inputs.tag }}
-        run: |
-          set -euo pipefail
-          TAG="${IN_TAG:-}"
-          if [ -z "$TAG" ]; then TAG=$(gh release view --json tagName -q .tagName); fi
-          echo "TAG=$TAG" >> "$GITHUB_ENV"
-          mkdir -p "$RUNNER_TEMP/audio"
-          gh release download "$TAG" --pattern '*.zip' --dir "$RUNNER_TEMP/audio"
-          ls -l "$RUNNER_TEMP/audio"
-
-      - name: Unpack each zip into audio/<zip-name>/
+      - name: Unpack each audio-src zip into audio/<name>/
         run: |
           set -euo pipefail
           shopt -s nullglob
-          zips=("$RUNNER_TEMP"/audio/*.zip)
-          if [ ${#zips[@]} -eq 0 ]; then echo "no zip assets on the release"; exit 0; fi
+          zips=(audio-src/*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then echo "no zips in audio-src/"; exit 0; fi
           for z in "${zips[@]}"; do
             n=$(basename "$z" .zip)
             rm -rf "audio/$n"
@@ -65,5 +48,5 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -A audio
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
-          git commit -m "audio: sync from release ${TAG}"
+          git commit -m "audio: sync from audio-src zips"
           git push
