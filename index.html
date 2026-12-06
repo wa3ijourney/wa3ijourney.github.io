@@ -1548,7 +1548,7 @@ let coins=W("span",{className:"wa-coins","aria-label":"العملات"},W("i",{c
 let jd=(g.journey&&g.journey.done)||{},pc=Object.keys(WA_POST).filter(c=>jd[c]),pend=pc.filter(c=>!items[WA_POST[c].k]);
 
 let owned=ids.filter(k=>items[k]),mT=id=>{if(WA_POST[id])return WA_POST[id].t;try{let m=gn(id);return m&&m.title||id}catch(_){return id}},ico=k=>W("div",{className:"wa-ic"},W("i",{className:"wa-ico",style:{backgroundImage:"url("+WA_ATLAS+")",backgroundSize:"560px 392px",backgroundPosition:"-"+((WA_NAMES.indexOf(WA_ICK[k])%10)*56)+"px -"+(Math.floor(WA_NAMES.indexOf(WA_ICK[k])/10)*56)+"px"}}));
-let goTo=k=>{try{let it=WA_ITEMS[k],cu=WA_CU[it.mission];if(window.__wa3iCV&&window.__wa3iCV.indexOf("play:")===0&&window.__wa3iCV!=="play:"+it.mission){if(cu){window.__wa3iForce=it.mission;window.__wa3iForceIn=window.__wa3iCV.slice(5);window.__wa3iTp={c:window.__wa3iForceIn,at:cu.at};setBld(!1);setSel(null);setToast("حطيتلك علامة الاستخدام هنا في المهمة الشغالة، من غير ما تخسر حاجة. وصّلتك جنب المكان المعلّم. اضغط «"+cu.label+"».");setTimeout(()=>setToast(null),6500)}else{setBld(!1);setSel(null);if(window.__wa3iExitCase){window.__wa3iExitCase();window.__wa3iExitCase=null}if(goCase)setTimeout(()=>goCase(it.mission),60);setToast("خرجنا من المهمة الشغالة وحفظنا تقدمك. ارجعلها من «كمّل رحلة المدن» في أي وقت.");setTimeout(()=>setToast(null),6000)}return}setBld(!1);setSel(null);if(cu){window.__wa3iTp={c:it.mission,at:cu.at};if(window.__wa3iGoPlay){window.__wa3iGoPlay(it.mission);try{var _n=0,_t=setInterval(function(){_n++;var _b=Array.prototype.slice.call(document.querySelectorAll("button")).filter(function(x){return (x.innerText||"").trim()==="\u062a\u062e\u0637\u064a"})[0];if(_b){_b.click();clearInterval(_t)}else if(_n>24){clearInterval(_t)}},150)}catch(_){}}else if(goCase){goCase(it.mission)}}else if(goCase){goCase(it.mission)};setToast(cu?"فتحنا لك المهمة. وصّلتك جنب المكان المعلّم. اضغط «"+cu.label+"».":"فتحنا لك المهمة.");setTimeout(()=>setToast(null),5500)}catch(_){}};let bBtn=W("button",{type:"button",className:"wa-mallbtn wa-bldbtn","data-bld":"1",onClick:()=>{setSel(null);setBld(!0)}},"مشترياتي"+(owned.length?" ("+owned.length+")":""));
+let goTo=k=>{try{let it=WA_ITEMS[k],cu=WA_CU[it.mission];if(window.__wa3iCV&&window.__wa3iCV.indexOf("play:")===0&&window.__wa3iCV!=="play:"+it.mission){if(cu){window.__wa3iForce=it.mission;window.__wa3iForceIn=window.__wa3iCV.slice(5);window.__wa3iTp={c:window.__wa3iForceIn,at:cu.at};setBld(!1);setSel(null);setToast("حطيتلك علامة الاستخدام هنا في المهمة الشغالة، من غير ما تخسر حاجة. وصّلتك جنب المكان المعلّم. اضغط «"+cu.label+"».");setTimeout(()=>setToast(null),6500)}else{setBld(!1);setSel(null);if(window.__wa3iExitCase){window.__wa3iExitCase();window.__wa3iExitCase=null}var _u2=String(it.use||"").split(":")[0];setToast(_u2?("خرجنا من المهمة الشغالة وحفظنا تقدمك. الحاجة دي بتتحط جوه مهمة «"+_u2+"»."):"خرجنا من المهمة الشغالة وحفظنا تقدمك.");setTimeout(()=>setToast(null),6000)}return}setBld(!1);setSel(null);if(cu){window.__wa3iTp={c:it.mission,at:cu.at};if(window.__wa3iGoPlay){window.__wa3iGoPlay(it.mission);try{var _n=0,_t=setInterval(function(){_n++;var _b=Array.prototype.slice.call(document.querySelectorAll("button")).filter(function(x){return (x.innerText||"").trim()==="\u062a\u062e\u0637\u064a"})[0];if(_b){_b.click();clearInterval(_t)}else if(_n>24){clearInterval(_t)}},150)}catch(_){}}else if(goCase){goCase(it.mission)}}else{try{var _u=String(it.use||"").split(":")[0];setToast(_u?("الحاجة دي بتتحط جوه مهمة «"+_u+"». افتح المهمة وحطها هناك."):"الحاجة دي ملهاش مكان تحطها فيه هنا.");setTimeout(function(){setToast(null)},6000)}catch(_){}};if(cu){setToast("فتحنا لك المهمة. وصّلتك جنب المكان المعلّم. اضغط «"+cu.label+"».");setTimeout(()=>setToast(null),5500)}}catch(_){}};let bBtn=W("button",{type:"button",className:"wa-mallbtn wa-bldbtn","data-bld":"1",onClick:()=>{setSel(null);setBld(!0)}},"مشترياتي"+(owned.length?" ("+owned.length+")":""));
 let bSheet=null;if(bld){let det=null,sk=sel&&items[sel]&&WA_ITEMS[sel]?sel:null;if(sk){let it=WA_ITEMS[sk],mi=it.mission,cu=WA_CU[mi],used=!!(g.used&&g.used[sk]);det=W("div",{className:"wa-bdet","data-bld-item":sk},ico(sk),W("b",null,it.name),W("p",null,W("b",null,"المهمة: "),cu?cu.label:(it.post||it.use)),W("p",null,W("b",null,"فين: "),(WA_POST[mi]?"رحلة المدن":"حي النخيل")," · ",mT(mi)),W("p",null,W("b",null,"إزاي: "),it.use,cu?" امشي للمكان المعلّم في المدينة واضغط زرار «"+cu.label+"».":""),cu&&W("p",null,W("span",{className:"wa-bst"+(used?" ok":"")},used?"اتستخدم ✓":"لسه ما استخدمتوش"),used?" "+cu.done:""),W("div",{className:"wa-notes"},W("button",{type:"button",className:"wa-btn","data-bld-go":sk,onClick:()=>goTo(sk)},"استخدم"),W("button",{type:"button",className:"wa-btn ghost","data-bld-back":"1",onClick:()=>setSel(null)},"رجوع للمشتريات")))}
 bSheet=W("div",{className:"wa-hubsheet wa-bld",role:"dialog","aria-label":"مبنى مشترياتي"},W("div",{className:"wa-panel wa-bpanel"},W("div",{className:"wa-roof"}),W("b",{className:"wa-bsign"},"مبنى مشترياتي"),det||(owned.length?W("div",null,W("p",{className:"wa-note"},"دوس على أي حاجة تشوف مهمة استخدامها."),W("div",{className:"wa-bgrid"},owned.map(k=>{let u=!!(g.used&&g.used[k]);return W("div",{className:"wa-bwrap",key:k},W("button",{type:"button",className:"wa-bcell"+(u?" used":""),"data-bld-tile":k,onClick:()=>setSel(k)},u&&W("span",{className:"wa-ok"},"✓"),ico(k),W("small",null,WA_ITEMS[k].name)),W("button",{type:"button",className:"wa-bgo","data-bld-go":k,onClick:()=>goTo(k)},"استخدم"))}))):W("p",null,"لسه ما اشتريتش حاجة. ادخل المول واشتري، وبعدين تلاقي هنا كل حاجة ومهمة استخدامها.")),W("div",{className:"wa-notes"},W("button",{type:"button",className:"wa-btn","data-bld-close":"1",onClick:()=>{setBld(!1);setSel(null)}},"إغلاق"))))}
 if(!inMall)return W("div",{className:"wa-eco"},bBtn,near&&nak&&s==="city"&&W("button",{type:"button",className:"wa-mallbtn","data-mall":"1",onClick:enter},"ادخل المول"),un&&s==="cities"&&W("button",{type:"button",className:"wa-mallbtn wa-usebtn","data-use":un.k,onClick:()=>{ap({used:{...(g.used||{}),[un.k]:1}});setToast(un.done);setTimeout(()=>setToast(null),4500)}},un.label),s==="cities"&&sn&&W("button",{type:"button",className:"wa-mallbtn","data-hub":"1",onClick:()=>setHub(!0)},"ادخل المحل"+(pend.length?" ("+pend.length+")":"")),coins,toast&&W("div",{className:"wa-toast",role:"status"},toast),bSheet,s==="cities"&&hub&&W("div",{className:"wa-hubsheet",role:"dialog","aria-label":"المول بعد القضايا"},W("div",{className:"wa-panel"},W("b",{className:"wa-shopname"},"المول: بعد القضايا"),pc.length?W("ul",{className:"wa-postlist"},pc.map(c=>{let P=WA_POST[c],it=WA_ITEMS[P.k],own=!!items[P.k];return W("li",{key:c,"data-post":c},W("b",null,P.t),own?W("p",{className:"wa-note"},"معاك: ",it.name,". ",P.line):W("p",{className:"wa-note"},"اختياري: ",it.name," بـ ",it.price," عملة",it.price>bal?" (محتاج عملات أكتر)":""))})):W("p",null,"لسه مخلصتش قضية. بعد كل قضية هتلاقي هنا حاجة اختيارية من المول تكمل بيها الأثر."),W("div",{className:"wa-notes"},W("button",{type:"button",className:"wa-btn","data-hub-enter":"1",onClick:()=>{setHub(!1);enter()}},"ادخل المول"),W("button",{type:"button",className:"wa-btn ghost","data-hub-close":"1",onClick:()=>setHub(!1)},"إغلاق")))));
@@ -1748,5 +1748,141 @@ react/cjs/react-jsx-runtime.production.js:
     }
   }, 1000);
 })();
-</script></body></html>
+</script><script>
+/* wa3i-hood-spots: additive placement spots for hood-mission shop items. Nothing here touches the game save. */
+(function(){
+  var KEY='wa3i-placed-v1';
+  var SPOT={
+    seeds_olive:{x:1000,y:900,verb:'ازرع',done:'زرعت شتلة الزيتون في الساحة.',kind:'tree'},
+    seeds_palm:{x:1060,y:815,verb:'ازرع',done:'زرعت النخلة الصغيرة.',kind:'palm'},
+    seeds_lemon:{x:935,y:820,verb:'ازرع',done:'زرعت شتلة الليمون.',kind:'tree'},
+    flowers:{x:875,y:925,verb:'ازرع',done:'زرعت الورد في الساحة.',kind:'flower'},
+    clean:{x:855,y:1035,verb:'حط',done:'حطيت عدة النضافة في الساحة.',kind:'box'},
+    soil:{x:975,y:1055,verb:'حط',done:'حطيت عدة اختبار التربة.',kind:'box'},
+    papers:{x:1085,y:1125,verb:'حط',done:'حطيت ورق الجلسات.',kind:'box'},
+    flyers:{x:1205,y:1135,verb:'علّق',done:'علّقت الفلايرز.',kind:'poster'},
+    factcard:{x:1310,y:1065,verb:'حط',done:'حطيت كروت التحقق.',kind:'box'},
+    safeposter:{x:1350,y:960,verb:'علّق',done:'علّقت بوستر أمان الحسابات.',kind:'poster'},
+    privacy:{x:1290,y:860,verb:'حط',done:'حطيت كارت الخصوصية.',kind:'box'},
+    planner:{x:1185,y:800,verb:'حط',done:'حطيت مفكرة النوم والمذاكرة.',kind:'box'},
+    survey:{x:1520,y:690,verb:'حط',done:'حطيت صندوق الاقتراحات.',kind:'box'},
+    folder:{x:1570,y:775,verb:'حط',done:'حطيت ملف التوثيق.',kind:'box'},
+    sign:{x:1610,y:865,verb:'علّق',done:'علّقت ملصق خط النجدة.',kind:'poster'},
+    juice:{x:1550,y:945,verb:'حط',done:'حطيت العصاير والسناكس.',kind:'box'},
+    aid:{x:1470,y:1010,verb:'حط',done:'حطيت شنطة الإسعافات.',kind:'box'},
+    cones:{x:1470,y:640,verb:'حط',done:'حطيت الأقماع عند التقاطع.',kind:'cone'},
+    medbox:{x:1650,y:960,verb:'حط',done:'حطيت علبة تنظيم الأدوية.',kind:'box'}
+  };
+  window.__wa3iSpot=SPOT;
+  function placed(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}
+  function setPlaced(k){var o=placed();o[k]=1;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+  window.__wa3iPlaced=placed;
+
+  function toast(msg){
+    var d=document.getElementById('wa3i-spt-toast');
+    if(!d){d=document.createElement('div');d.id='wa3i-spt-toast';
+      d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:170px;z-index:99999;background:#2a2412;color:#ffd666;border:1px solid #8a6d1f;border-radius:14px;padding:10px 14px;font:700 14px system-ui,sans-serif;direction:rtl;max-width:82vw;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.45)';
+      document.body.appendChild(d)}
+    d.textContent=msg;d.style.display='block';
+    clearTimeout(d._t);d._t=setTimeout(function(){d.style.display='none'},4200);
+  }
+
+  function btn(){
+    var b=document.getElementById('wa3i-spt-btn');
+    if(!b){b=document.createElement('button');b.id='wa3i-spt-btn';b.type='button';
+      b.className='wa-mallbtn wa-usebtn';
+      b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:118px;z-index:99998;display:none';
+      b.addEventListener('click',function(ev){
+        ev.preventDefault();ev.stopPropagation();
+        var k=window.__wa3iTarget;if(!k)return;
+        setPlaced(k);b.style.display='none';window.__wa3iTarget=null;
+        toast(SPOT[k].done);
+      });
+      document.body.appendChild(b)}
+    return b;
+  }
+
+  function draw(ctx){
+    var P=placed(),tgt=window.__wa3iTarget;
+    Object.keys(SPOT).forEach(function(k){
+      var s=SPOT[k];if(!s)return;
+      var isP=!!P[k];
+      if(!isP && k!==tgt && !window.__wa3iShowAll) return;
+      ctx.save();
+      if(isP){
+        ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(s.x+2,s.y+6,16,7,0,0,7);ctx.fill();
+        ctx.fillStyle='#5b3a22';ctx.fillRect(s.x-3,s.y-26,6,28);
+        if(s.kind==='palm'){ctx.fillStyle='#3f7a46';for(var i=0;i<4;i++){ctx.beginPath();ctx.ellipse(s.x-12+i*8,s.y-30,11,5,i*0.5-0.7,0,7);ctx.fill()}}
+        else if(s.kind==='flower'){ctx.fillStyle='#e86a9a';ctx.beginPath();ctx.arc(s.x,s.y-32,9,0,7);ctx.fill();ctx.fillStyle='#5f8a5a';ctx.beginPath();ctx.arc(s.x-6,s.y-26,6,0,7);ctx.fill();ctx.beginPath();ctx.arc(s.x+6,s.y-26,6,0,7);ctx.fill()}
+        else if(s.kind==='poster'){ctx.fillStyle='#f6f1e4';ctx.fillRect(s.x-11,s.y-40,22,26);ctx.strokeStyle='#8a6d1f';ctx.lineWidth=2;ctx.strokeRect(s.x-11,s.y-40,22,26)}
+        else if(s.kind==='cone'){ctx.fillStyle='#f26b3a';ctx.beginPath();ctx.moveTo(s.x,s.y-30);ctx.lineTo(s.x+10,s.y);ctx.lineTo(s.x-10,s.y);ctx.closePath();ctx.fill()}
+        else if(s.kind==='box'){ctx.fillStyle='#c9a227';ctx.fillRect(s.x-12,s.y-20,24,20);ctx.strokeStyle='#7a5f14';ctx.lineWidth=2;ctx.strokeRect(s.x-12,s.y-20,24,20)}
+        else {ctx.fillStyle='#5f8a5a';ctx.beginPath();ctx.arc(s.x,s.y-32,13,0,7);ctx.fill();ctx.beginPath();ctx.arc(s.x-10,s.y-24,9,0,7);ctx.fill();ctx.beginPath();ctx.arc(s.x+10,s.y-24,9,0,7);ctx.fill()}
+      } else {
+        ctx.strokeStyle='rgba(244,195,90,.95)';ctx.lineWidth=3;ctx.setLineDash([7,6]);
+        ctx.beginPath();ctx.ellipse(s.x,s.y,30,16,0,0,7);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle='rgba(244,195,90,.9)';ctx.font='700 12px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+        ctx.fillText(s.verb,s.x,s.y-30);
+      }
+      ctx.restore();
+    });
+  }
+
+  function wrap(){
+    if(window.__wa3iGate && !window.__wa3iGate.__spt){
+      var g0=window.__wa3iGate;
+      var g1=function(ctx){g0.apply(this,arguments);try{draw(ctx)}catch(e){}};
+      g1.__spt=1;window.__wa3iGate=g1;
+    }
+    if(window.__wa3iAcc && !window.__wa3iAcc.__spt){
+      var a0=window.__wa3iAcc;
+      var a1=function(ctx,p){a0.apply(this,arguments);
+        try{
+          if(window.__wa3iTpSpot&&p){
+            p.x=window.__wa3iTpSpot.x;p.y=window.__wa3iTpSpot.y+26;window.__wa3iTpSpot=null;
+          }
+          var k=window.__wa3iTarget,b=btn();
+          if(k&&p){
+            var s=SPOT[k];
+            var d=Math.sqrt((p.x-s.x)*(p.x-s.x)+(p.y-s.y)*(p.y-s.y));
+            if(d<130){b.textContent=s.verb;b.style.display='block'}else{b.style.display='none'}
+          } else if(b.style.display!=='none'){b.style.display='none'}
+        }catch(e){}
+      };
+      a1.__spt=1;window.__wa3iAcc=a1;
+    }
+  }
+  wrap();
+  setInterval(wrap,500);
+
+  function dismissTut(){
+    try{
+      var b=Array.from(document.querySelectorAll('button')).filter(function(e){return (e.innerText||'').trim().indexOf('ارجعي للساحة')>=0})[0];
+      if(b)b.click();
+    }catch(e){}
+  }
+  function goHood(k){
+    var s=SPOT[k];if(!s)return;
+    window.__wa3iTarget=k;
+    var close=document.querySelector('[data-bld-close="1"]');if(close)close.click();
+    var x=document.querySelector('[data-mall-close="1"]');if(x)x.click();
+    if(window.__waW&&window.__waW.player){window.__wa3iTpSpot={x:s.x,y:s.y};dismissTut();toast('ودّيتك مكان «'+s.verb+'» في حي النخيل.');return}
+    var el=Array.from(document.querySelectorAll('button,a,[role=button]')).filter(function(e){return (e.innerText||'').trim().indexOf('كمّلي في الحي')>=0})[0]
+        || Array.from(document.querySelectorAll('button,a,[role=button]')).filter(function(e){return (e.innerText||'').trim().indexOf('ابدأي الحي')>=0})[0];
+    if(el){el.click();setTimeout(function(){window.__wa3iTpSpot={x:s.x,y:s.y};dismissTut();toast('ودّيتك مكان «'+s.verb+'» في حي النخيل.')},1500)}
+    else toast('افتحي حي النخيل من القائمة، والمكان مستنيك.');
+  }
+  window.__wa3iGoSpot=goHood;
+
+  document.addEventListener('click',function(ev){
+    var el=ev.target&&ev.target.closest?ev.target.closest('[data-bld-go]'):null;
+    if(!el)return;
+    var k=el.getAttribute('data-bld-go');
+    if(!SPOT[k])return;
+    ev.preventDefault();ev.stopPropagation();
+    goHood(k);
+  },true);
+})();
+</script>
+</body></html>
 <!-- Android distribution 1.0.1 -->
