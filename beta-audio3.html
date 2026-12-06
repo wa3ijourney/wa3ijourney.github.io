@@ -1890,7 +1890,7 @@ react/cjs/react-jsx-runtime.production.js:
 (function(){
   var M=window.__WA3I_AUDIO_MAP||{};
   var BASE='audio/';
-  var cur=null, qStop=false, seen=null;
+  var q=[], busy=false, gen=0, cur=null, suppressUntil=0, lastPick='';
   function norm(x){
     x=String(x||'');
     try{x=x.normalize('NFKC')}catch(e){}
@@ -1904,38 +1904,27 @@ react/cjs/react-jsx-runtime.production.js:
   }
   function url(id){ return BASE+(id.charAt(0)==='m'?'hood/':'case/')+id+'.m4a'; }
   function idOf(t){ try{ return M[norm(t)]||null }catch(e){ return null } }
-  function stop(){
-    qStop=true;
+  function stopAll(){
+    gen++; q=[]; busy=false;
     try{ if(cur){ cur.onended=null; cur.onerror=null; cur.pause(); cur.currentTime=0 } }catch(e){}
     cur=null;
   }
-  function play(id){
-    if(!id) return;
-    try{
-      stop();
-      if(!cur){ cur=new Audio(); cur.preload='none'; cur.setAttribute('playsinline','') }
-      cur.src=url(id);
-      var p=cur.play(); if(p&&p.catch) p.catch(function(){});
-    }catch(e){}
-  }
-  var muteUntil=0;
-  function speak(t){
-    if(Date.now()<muteUntil) return null;
-    var id=idOf(t); if(id) play(id); return id;
-  }
-  function readList(items){
-    stop(); qStop=false;
-    var i=0;
-    (function step(){
-      if(qStop||i>=items.length) return;
-      var id=idOf(items[i++]); if(!id){ step(); return }
+  function pump(){
+    if(busy) return;
+    while(q.length){
+      var id=q.shift(); if(!id) continue;
+      var g=gen; busy=true;
       try{
-        var a=new Audio(); a.preload='none'; a.src=url(id); cur=a;
-        a.onended=step; a.onerror=step;
-        var p=a.play(); if(p&&p.catch) p.catch(function(){ step() });
-      }catch(e){ step() }
-    })();
+        var a=new Audio(); a.preload='none'; a.setAttribute('playsinline',''); a.src=url(id); cur=a;
+        var done=function(){ if(g===gen){ busy=false; cur=null; pump(); } };
+        a.onended=done; a.onerror=done;
+        var p=a.play(); if(p&&p.catch) p.catch(done);
+        return;
+      }catch(e){ busy=false; }
+    }
   }
+  function enqueue(ids){ for(var i=0;i<ids.length;i++) if(ids[i]) q.push(ids[i]); pump(); }
+  function enqueueText(t){ var id=idOf(t); if(id) enqueue([id]); }
   function vis(el){ try{ return !!(el.offsetWidth||el.offsetHeight||el.getClientRects().length) }catch(e){ return false } }
   function lineOf(el){
     var al=el.getAttribute&&el.getAttribute('aria-label');
@@ -1953,6 +1942,7 @@ react/cjs/react-jsx-runtime.production.js:
   }
   function scan(){
     if(!document.body) return;
+    if(Date.now()<suppressUntil) return;
     var line=null, node=null;
     var sels=['.say p[aria-label]','.say p','.say[data-say]','.wa-an-text','.caption p','.citytitle p','.decision-q'];
     for(var i=0;i<sels.length&&!line;i++){
@@ -1965,22 +1955,20 @@ react/cjs/react-jsx-runtime.production.js:
       }
     }
     if(line&&node){
-      if(!seen||seen.node!==node||seen.text!==line){
-        seen={node:node,text:line};
-        speak(line);
+      if(!node.__wa3iL||node.__wa3iL!==line){
+        node.__wa3iL=line;
+        enqueueText(line);
       }
     }
     var bs=document.querySelectorAll('.bubble');
-    var news=[];
     for(var b=0;b<bs.length;b++){
       var bn=bs[b]; if(!vis(bn)) continue;
       var bp=bn.querySelector('.said > p')||bn;
       var bt=(bp.textContent||'');
       if(bn.__wa3iT===bt) continue;
       bn.__wa3iT=bt;
-      if(idOf(bt)) news.push(bt);
+      enqueueText(bt);
     }
-    if(news.length) readList(news);
     var oc=document.querySelector('.sheet[aria-label="اللي حصل"]');
     if(oc&&vis(oc)){
       var ps=oc.querySelectorAll('.sheet-body > p');
@@ -1988,12 +1976,12 @@ react/cjs/react-jsx-runtime.production.js:
       for(var oi=0;oi<ps.length;oi++){
         var pt=(ps[oi].textContent||'');
         key.push(pt);
-        if(!idOf(pt)) continue;
+        var pid=idOf(pt); if(!pid) continue;
         if(oi===0&&norm(pt)===norm(lastPick)) continue;
-        items.push(pt);
+        items.push(pid);
       }
       var kk=key.join('|');
-      if(oc.__wa3iK!==kk){ oc.__wa3iK=kk; if(items.length) readList(items); }
+      if(oc.__wa3iK!==kk){ oc.__wa3iK=kk; enqueue(items); }
     }
     var groups=document.querySelectorAll('.options,.choices');
     for(var g=0;g<groups.length;g++){
@@ -2001,34 +1989,50 @@ react/cjs/react-jsx-runtime.production.js:
       if(!vis(grp)) continue;
       var opts=grp.querySelectorAll('.option,:scope > button');
       if(opts.length<2) continue;
-      var sig=[]; for(var k=0;k<opts.length;k++) sig.push(norm(lineOf(opts[k])));
-      var key=sig.join('|');
-      if(grp.__wa3iSig===key) continue;
-      grp.__wa3iSig=key;
-      readList(sig);
+      var ids=[], sig=[];
+      for(var k=0;k<opts.length;k++){ var ot=lineOf(opts[k]); sig.push(norm(ot)); var oid=idOf(ot); if(oid) ids.push(oid); }
+      var key2=sig.join('|');
+      if(grp.__wa3iSig===key2) continue;
+      grp.__wa3iSig=key2;
+      stopAll();
+      enqueue(ids);
       break;
     }
   }
   var t=null;
   function kick(){ if(t) return; t=setTimeout(function(){ t=null; try{ scan() }catch(e){} },140) }
-  var lastTap=0, lastPick='';
+  var lastTap=0;
   function onTap(ev){
-    qStop=true;
-    try{ if(cur){ cur.pause(); cur.currentTime=0 } }catch(e){}
-    cur=null;
     var o=ev.target&&ev.target.closest?ev.target.closest('.option,.choices > button,.choices button'):null;
-    if(o){
-      muteUntil=Date.now()+1500;
-      var now=Date.now(); if(now-lastTap<500) return; lastTap=now;
-      lastPick=lineOf(o)||'';
-      var id=idOf(lastPick);
-      if(id){ setTimeout(function(){ play(id) },80) }
+    if(!o){
+      if(cur){ try{ cur.pause(); cur.currentTime=0 }catch(e){} }
+      q=[]; busy=false; cur=null; gen++;
+      return;
     }
+    suppressUntil=Date.now()+1200;
+    stopAll();
+    var now=Date.now(); if(now-lastTap<400) return; lastTap=now;
+    lastPick=lineOf(o)||'';
+    enqueueText(lastPick);
   }
   document.addEventListener('pointerdown',onTap,true);
   document.addEventListener('click',onTap,true);
   document.addEventListener('keydown',function(ev){ if(ev.key==='Enter'||ev.key===' ') onTap(ev) },true);
+  function addFem(){
+    try{
+      if(!window.__wa3iFemText) return;
+      var add={};
+      for(var k in M){
+        try{
+          var f=window.__wa3iFemText(k);
+          if(f&&f!==k){ var nf=norm(f); if(nf&&!M[nf]&&!add[nf]) add[nf]=M[k]; }
+        }catch(e){}
+      }
+      for(var k2 in add) M[k2]=add[k2];
+    }catch(e){}
+  }
   function boot(){
+    addFem();
     try{
       var mo=new MutationObserver(kick);
       mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','class']});
@@ -2036,7 +2040,7 @@ react/cjs/react-jsx-runtime.production.js:
     kick();
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
-  window.__wa3iAudio={map:M,play:play,speak:speak,stop:stop,norm:norm,idOf:idOf};
+  window.__wa3iAudio={map:M,norm:norm,idOf:idOf,stop:stopAll,queue:function(){return q.slice()}};
 })();
 </script>
 </body></html>
