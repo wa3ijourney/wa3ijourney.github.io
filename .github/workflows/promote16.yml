@@ -1,0 +1,36 @@
+name: promote-use-fix
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/promote16.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply the use-button fix to the live pages and verify
+        run: |
+          set -e
+          [ "$(md5sum index.html | cut -d' ' -f1)" = "9faa241604c2b308a906e2aee3fd5927" ]
+          [ "$(md5sum ios-install.html | cut -d' ' -f1)" = "529e323aef009748eb72383ceba9c6b6" ]
+          echo 'aW1wb3J0IHN5cywgaGFzaGxpYgpzcmMsIGRzdCA9IHN5cy5hcmd2WzFdLCBzeXMuYXJndlsyXQp0ID0gb3BlbihzcmMsIGVuY29kaW5nPSd1dGYtOCcpLnJlYWQoKQpkZWYgcmVwKG9sZCwgbmV3KToKICAgIGdsb2JhbCB0CiAgICBhc3NlcnQgdC5jb3VudChvbGQpID09IDEsIChvbGRbOjYwXSwgdC5jb3VudChvbGQpKQogICAgdCA9IHQucmVwbGFjZShvbGQsIG5ldykKcmVwKCd3aW5kb3cuX193YTNpRXhpdENhc2U9KCk9PntjLnByYWN0aWNlfHxtKCk7cCh7djoibWFwIix1bmxvY2tlZDpudWxsfSl9OycsCiAgICAnd2luZG93Ll9fd2EzaUV4aXRDYXNlPSgpPT57Yy5wcmFjdGljZXx8bSgpO3Aoe3Y6Im1hcCIsdW5sb2NrZWQ6bnVsbH0pfTsnCiAgICAnd2luZG93Ll9fd2EzaUdvUGxheT1pZD0+e3RyeXtyLmN1cnJlbnQ9bnVsbDtwKHt2OiJwbGF5IixpZDppZCxwcmFjdGljZTohMX0pfWNhdGNoKF8pe319OycpCnJlcCgnaWYoY3Upd2luZG93Ll9fd2EzaVRwPXtjOml0Lm1pc3Npb24sYXQ6Y3UuYXR9O2lmKGdvQ2FzZSlnb0Nhc2UoaXQubWlzc2lvbik7JywKICAgICdpZihjdSl7d2luZG93Ll9fd2EzaVRwPXtjOml0Lm1pc3Npb24sYXQ6Y3UuYXR9OycKICAgICdpZih3aW5kb3cuX193YTNpR29QbGF5KXt3aW5kb3cuX193YTNpR29QbGF5KGl0Lm1pc3Npb24pOycKICAgICd0cnl7dmFyIF9uPTAsX3Q9c2V0SW50ZXJ2YWwoZnVuY3Rpb24oKXtfbisrOycKICAgICd2YXIgX2I9QXJyYXkucHJvdG90eXBlLnNsaWNlLmNhbGwoZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgiYnV0dG9uIikpLmZpbHRlcihmdW5jdGlvbih4KXtyZXR1cm4gKHguaW5uZXJUZXh0fHwiIikudHJpbSgpPT09IlxcdTA2MmFcXHUwNjJlXFx1MDYzN1xcdTA2NGEifSlbMF07JwogICAgJ2lmKF9iKXtfYi5jbGljaygpO2NsZWFySW50ZXJ2YWwoX3QpfWVsc2UgaWYoX24+MjQpe2NsZWFySW50ZXJ2YWwoX3QpfX0sMTUwKX1jYXRjaChfKXt9fScKICAgICdlbHNlIGlmKGdvQ2FzZSl7Z29DYXNlKGl0Lm1pc3Npb24pfX1lbHNlIGlmKGdvQ2FzZSl7Z29DYXNlKGl0Lm1pc3Npb24pfTsnKQpvcGVuKGRzdCwndycsZW5jb2Rpbmc9J3V0Zi04Jykud3JpdGUodCkKYj1vcGVuKGRzdCwncmInKS5yZWFkKCkKcHJpbnQoZHN0LCBsZW4oYiksIGhhc2hsaWIubWQ1KGIpLmhleGRpZ2VzdCgpKQo=' | base64 -d > /tmp/patch16.py
+          python3 /tmp/patch16.py index.html /tmp/n-index.html
+          python3 /tmp/patch16.py ios-install.html /tmp/n-ios.html
+          [ "$(md5sum /tmp/n-index.html | cut -d' ' -f1)" = "e9f59af29c62b030517e9391599168e2" ]
+          [ "$(md5sum /tmp/n-ios.html | cut -d' ' -f1)" = "159e42c8bcfd54ddde82fe6916cae6ed" ]
+          if grep -q '__wa3iAudio' /tmp/n-index.html; then echo 'audio present'; exit 1; fi
+          if grep -q '<audio' /tmp/n-index.html; then echo 'audio element present'; exit 1; fi
+          if grep -q '/audio/' /tmp/n-index.html; then echo 'audio path present'; exit 1; fi
+          if grep -q 'screen=journey' /tmp/n-index.html; then echo 'debug hook present'; exit 1; fi
+          cp /tmp/n-index.html index.html
+          cp /tmp/n-ios.html ios-install.html
+          git config user.name "wa3i-release"
+          git config user.email "wa3i-release@users.noreply.github.com"
+          git add index.html ios-install.html
+          git commit -m "Use button on an owned item goes straight to its placement spot"
+          git push
