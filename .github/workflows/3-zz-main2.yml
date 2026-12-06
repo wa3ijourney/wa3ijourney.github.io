@@ -1,0 +1,24 @@
+name: main-spots2
+on:
+  push:
+    paths:
+      - '.github/workflows/**'
+      - '*zz-main-patch.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build
+        run: |
+          for f in *zz-main-patch.py; do echo "using $f"; python3 "$f"; done
+      - name: commit
+        run: |
+          git config user.name "wa3i-agent"
+          git config user.email "agent@users.noreply.github.com"
+          git add index.html ios-install.html
+          git commit -m "main: placement spots for shop items and use button fix" || true
+          git push
