@@ -1,0 +1,34 @@
+name: promote-go21
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/promote15.yml']
+permissions:
+  contents: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build main from the published go21 betas and verify md5
+        run: |
+          set -e
+          [ "$(md5sum index.html | cut -d' ' -f1)" = "860a6973c569f1311e32a0deea9dc560" ]
+          [ "$(md5sum ios-install.html | cut -d' ' -f1)" = "f8402e9537c2769824bba0e3ff965504" ]
+          curl -fsSL --retry 3 "https://wa3ijourney.github.io/1-go21.html" -o /tmp/b-index.html
+          curl -fsSL --retry 3 "https://wa3ijourney.github.io/2-ios21.html" -o /tmp/b-ios.html
+          [ "$(md5sum /tmp/b-index.html | cut -d' ' -f1)" = "4bf44ae42c7072613bbeeeb89273066a" ]
+          [ "$(md5sum /tmp/b-ios.html | cut -d' ' -f1)" = "63100b820fac98b4e940cffaf40e5d52" ]
+          echo 'aW1wb3J0IHN5cwpzcmMsIGRzdCA9IHN5cy5hcmd2WzFdLCBzeXMuYXJndlsyXQp0ID0gb3BlbihzcmMsIGVuY29kaW5nPSd1dGY4JykucmVhZCgpCmRlZiByZXAob2xkLCBuZXcpOgogICAgZ2xvYmFsIHQKICAgIGFzc2VydCB0LmNvdW50KG9sZCkgPT0gMSwgKG9sZFs6NzBdLCB0LmNvdW50KG9sZCkpCiAgICB0ID0gdC5yZXBsYWNlKG9sZCwgbmV3KQojIDEpIG5ldyBzYXZlIHN0YXJ0cyB3aXRoIDI1IGNvaW5zCnJlcCgnV3M9KGU9UjQpPT4oe3ZlcnNpb246MSwnLCAnV3M9KGU9UjQpPT4oe3ZlcnNpb246MSxzdGFydDoyNSwnKQojIDIpIGJhbGFuY2UgaW5jbHVkZXMgdGhlIHN0YXJ0IGdyYW50CnJlcCgnZnVuY3Rpb24gd2FCYWwoZyl7cmV0dXJuIE1hdGgubWF4KDAsd2FFYXJuKGcpLShnLnNwZW50fHwwKSl9JywKICAgICdmdW5jdGlvbiB3YUJhbChnKXtyZXR1cm4gTWF0aC5tYXgoMCx3YUVhcm4oZykrKGcuc3RhcnR8fDApLShnLnNwZW50fHwwKSl9JykKIyAzKSBhbiBvbGQgc2F2ZSB3aXRob3V0IGEgc3RhcnQgZmllbGQgZ2V0cyAwLCBzbyBub2JvZHkgc2lsZW50bHkgZ2FpbnMgMjUKcmVwKCdsZXQgYT1XcygpLGk9ey4uLmEsLi4ubixzZXR0aW5nczp7Li4uYS5zZXR0aW5ncywuLi5uLnNldHRpbmdzfX07JywKICAgICdsZXQgYT1XcygpLGk9ey4uLmEsLi4ubixzZXR0aW5nczp7Li4uYS5zZXR0aW5ncywuLi5uLnNldHRpbmdzfX07bi5zdGFydD09PXVuZGVmaW5lZCYmKGkuc3RhcnQ9MCk7JykKb3Blbihkc3QsICd3JywgZW5jb2Rpbmc9J3V0ZjgnKS53cml0ZSh0KQpwcmludCgnd3JpdHRlbicsIGRzdCwgbGVuKHQpKQo=' | base64 -d > /tmp/patch15.py
+          python3 /tmp/patch15.py /tmp/b-index.html /tmp/m-index.html
+          python3 /tmp/patch15.py /tmp/b-ios.html /tmp/m-ios.html
+          [ "$(md5sum /tmp/m-index.html | cut -d' ' -f1)" = "9faa241604c2b308a906e2aee3fd5927" ]
+          [ "$(md5sum /tmp/m-ios.html | cut -d' ' -f1)" = "529e323aef009748eb72383ceba9c6b6" ]
+          if grep -q 'screen=journey' /tmp/m-index.html; then echo 'debug hook present'; exit 1; fi
+          cp /tmp/m-index.html index.html
+          cp /tmp/m-ios.html ios-install.html
+          git config user.name "wa3i-release"
+          git config user.email "wa3i-release@users.noreply.github.com"
+          git add index.html ios-install.html
+          git commit -m "Promote go21 + 25-coin new-save start to live"
+          git push
