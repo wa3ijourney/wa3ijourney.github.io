@@ -31,6 +31,7 @@ jobs:
           if [ ${#zips[@]} -eq 0 ]; then echo "no zips in audio-src/"; exit 0; fi
           for z in "${zips[@]}"; do
             n=$(basename "$z" .zip)
+            n=${n#[0-9]*-}
             rm -rf "audio/$n"
             mkdir -p "audio/$n"
             unzip -q -o "$z" -d "audio/$n"
