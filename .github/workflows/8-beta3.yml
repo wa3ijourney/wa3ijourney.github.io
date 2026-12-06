@@ -1,0 +1,24 @@
+name: beta-use2c
+on:
+  push:
+    paths:
+      - '.github/workflows/**'
+      - '*patch.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build
+        run: |
+          for f in *patch.py; do echo "using $f"; python3 "$f"; done
+      - name: commit
+        run: |
+          git config user.name "wa3i-agent"
+          git config user.email "agent@users.noreply.github.com"
+          git add beta-use2.html
+          git commit -m "beta: use button no longer opens mission cards" || true
+          git push
