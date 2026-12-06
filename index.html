@@ -1547,10 +1547,10 @@ let pay=note=>{ap({spent:(g.spent||0)+total,items:{...items,...Object.fromEntrie
 let coins=W("span",{className:"wa-coins","aria-label":"العملات"},W("i",{className:"wa-c"}),bal);
 let jd=(g.journey&&g.journey.done)||{},pc=Object.keys(WA_POST).filter(c=>jd[c]),pend=pc.filter(c=>!items[WA_POST[c].k]);
 
-let owned=ids.filter(k=>items[k]),mT=id=>{if(WA_POST[id])return WA_POST[id].t;try{let m=gn(id);return m&&m.title||id}catch(_){return id}},ico=k=>W("div",{className:"wa-ic"},W("i",{className:"wa-ico",style:{backgroundImage:"url("+WA_ATLAS+")",backgroundSize:"560px 392px",backgroundPosition:"-"+((WA_NAMES.indexOf(WA_ICK[k])%10)*56)+"px -"+(Math.floor(WA_NAMES.indexOf(WA_ICK[k])/10)*56)+"px"}}));
+let owned=ids.filter(k=>items[k]&&!(g.used&&g.used[k])&&!(window.__wa3iPlaced&&window.__wa3iPlaced()[k])),mT=id=>{if(WA_POST[id])return WA_POST[id].t;try{let m=gn(id);return m&&m.title||id}catch(_){return id}},ico=k=>W("div",{className:"wa-ic"},W("i",{className:"wa-ico",style:{backgroundImage:"url("+WA_ATLAS+")",backgroundSize:"560px 392px",backgroundPosition:"-"+((WA_NAMES.indexOf(WA_ICK[k])%10)*56)+"px -"+(Math.floor(WA_NAMES.indexOf(WA_ICK[k])/10)*56)+"px"}}));
 let goTo=k=>{try{let it=WA_ITEMS[k],cu=WA_CU[it.mission];if(window.__wa3iCV&&window.__wa3iCV.indexOf("play:")===0&&window.__wa3iCV!=="play:"+it.mission){if(cu){window.__wa3iForce=it.mission;window.__wa3iForceIn=window.__wa3iCV.slice(5);window.__wa3iTp={c:window.__wa3iForceIn,at:cu.at};setBld(!1);setSel(null);setToast("حطيتلك علامة الاستخدام هنا في المهمة الشغالة، من غير ما تخسر حاجة. وصّلتك جنب المكان المعلّم. اضغط «"+cu.label+"».");setTimeout(()=>setToast(null),6500)}else{setBld(!1);setSel(null);if(window.__wa3iExitCase){window.__wa3iExitCase();window.__wa3iExitCase=null}var _u2=String(it.use||"").split(":")[0];setToast(_u2?("خرجنا من المهمة الشغالة وحفظنا تقدمك. الحاجة دي بتتحط جوه مهمة «"+_u2+"»."):"خرجنا من المهمة الشغالة وحفظنا تقدمك.");setTimeout(()=>setToast(null),6000)}return}setBld(!1);setSel(null);if(cu){window.__wa3iTp={c:it.mission,at:cu.at};if(window.__wa3iGoPlay){window.__wa3iGoPlay(it.mission);try{var _n=0,_t=setInterval(function(){_n++;var _b=Array.prototype.slice.call(document.querySelectorAll("button")).filter(function(x){return (x.innerText||"").trim()==="\u062a\u062e\u0637\u064a"})[0];if(_b){_b.click();clearInterval(_t)}else if(_n>24){clearInterval(_t)}},150)}catch(_){}}else if(goCase){goCase(it.mission)}}else{try{var _u=String(it.use||"").split(":")[0];setToast(_u?("الحاجة دي بتتحط جوه مهمة «"+_u+"». افتح المهمة وحطها هناك."):"الحاجة دي ملهاش مكان تحطها فيه هنا.");setTimeout(function(){setToast(null)},6000)}catch(_){}};if(cu){setToast("فتحنا لك المهمة. وصّلتك جنب المكان المعلّم. اضغط «"+cu.label+"».");setTimeout(()=>setToast(null),5500)}}catch(_){}};let bBtn=W("button",{type:"button",className:"wa-mallbtn wa-bldbtn","data-bld":"1",onClick:()=>{setSel(null);setBld(!0)}},"مشترياتي"+(owned.length?" ("+owned.length+")":""));
 let bSheet=null;if(bld){let det=null,sk=sel&&items[sel]&&WA_ITEMS[sel]?sel:null;if(sk){let it=WA_ITEMS[sk],mi=it.mission,cu=WA_CU[mi],used=!!(g.used&&g.used[sk]);det=W("div",{className:"wa-bdet","data-bld-item":sk},ico(sk),W("b",null,it.name),W("p",null,W("b",null,"المهمة: "),cu?cu.label:(it.post||it.use)),W("p",null,W("b",null,"فين: "),(WA_POST[mi]?"رحلة المدن":"حي النخيل")," · ",mT(mi)),W("p",null,W("b",null,"إزاي: "),it.use,cu?" امشي للمكان المعلّم في المدينة واضغط زرار «"+cu.label+"».":""),cu&&W("p",null,W("span",{className:"wa-bst"+(used?" ok":"")},used?"اتستخدم ✓":"لسه ما استخدمتوش"),used?" "+cu.done:""),W("div",{className:"wa-notes"},W("button",{type:"button",className:"wa-btn","data-bld-go":sk,onClick:()=>goTo(sk)},"استخدم"),W("button",{type:"button",className:"wa-btn ghost","data-bld-back":"1",onClick:()=>setSel(null)},"رجوع للمشتريات")))}
-bSheet=W("div",{className:"wa-hubsheet wa-bld",role:"dialog","aria-label":"مبنى مشترياتي"},W("div",{className:"wa-panel wa-bpanel"},W("div",{className:"wa-roof"}),W("b",{className:"wa-bsign"},"مبنى مشترياتي"),det||(owned.length?W("div",null,W("p",{className:"wa-note"},"دوس على أي حاجة تشوف مهمة استخدامها."),W("div",{className:"wa-bgrid"},owned.map(k=>{let u=!!(g.used&&g.used[k]);return W("div",{className:"wa-bwrap",key:k},W("button",{type:"button",className:"wa-bcell"+(u?" used":""),"data-bld-tile":k,onClick:()=>setSel(k)},u&&W("span",{className:"wa-ok"},"✓"),ico(k),W("small",null,WA_ITEMS[k].name)),W("button",{type:"button",className:"wa-bgo","data-bld-go":k,onClick:()=>goTo(k)},"استخدم"))}))):W("p",null,"لسه ما اشتريتش حاجة. ادخل المول واشتري، وبعدين تلاقي هنا كل حاجة ومهمة استخدامها.")),W("div",{className:"wa-notes"},W("button",{type:"button",className:"wa-btn","data-bld-close":"1",onClick:()=>{setBld(!1);setSel(null)}},"إغلاق"))))}
+bSheet=W("div",{className:"wa-hubsheet wa-bld",role:"dialog","aria-label":"مبنى مشترياتي"},W("div",{className:"wa-panel wa-bpanel"},W("div",{className:"wa-roof"}),W("b",{className:"wa-bsign"},"مبنى مشترياتي"),det||(owned.length?W("div",null,W("p",{className:"wa-note"},"دوس على أي حاجة تشوف مهمة استخدامها."),W("div",{className:"wa-bgrid"},owned.map(k=>{let u=!!(g.used&&g.used[k]);return W("div",{className:"wa-bwrap",key:k},W("button",{type:"button",className:"wa-bcell"+(u?" used":""),"data-bld-tile":k,onClick:()=>setSel(k)},u&&W("span",{className:"wa-ok"},"✓"),ico(k),W("small",null,WA_ITEMS[k].name)),W("button",{type:"button",className:"wa-bgo","data-bld-go":k,onClick:()=>goTo(k)},"استخدم"))}))):W("p",null,ids.some(k=>items[k])?"كل اللي اشتريتيه اتحط مكانه ✓ اشتري حاجة جديدة من المول.":"لسه ما اشتريتش حاجة. ادخل المول واشتري، وبعدين تلاقي هنا كل حاجة ومهمة استخدامها.")),W("div",{className:"wa-notes"},W("button",{type:"button",className:"wa-btn","data-bld-close":"1",onClick:()=>{setBld(!1);setSel(null)}},"إغلاق"))))}
 if(!inMall)return W("div",{className:"wa-eco"},bBtn,near&&nak&&s==="city"&&W("button",{type:"button",className:"wa-mallbtn","data-mall":"1",onClick:enter},"ادخل المول"),un&&s==="cities"&&W("button",{type:"button",className:"wa-mallbtn wa-usebtn","data-use":un.k,onClick:()=>{ap({used:{...(g.used||{}),[un.k]:1}});setToast(un.done);setTimeout(()=>setToast(null),4500)}},un.label),s==="cities"&&sn&&W("button",{type:"button",className:"wa-mallbtn","data-hub":"1",onClick:()=>setHub(!0)},"ادخل المحل"+(pend.length?" ("+pend.length+")":"")),coins,toast&&W("div",{className:"wa-toast",role:"status"},toast),bSheet,s==="cities"&&hub&&W("div",{className:"wa-hubsheet",role:"dialog","aria-label":"المول بعد القضايا"},W("div",{className:"wa-panel"},W("b",{className:"wa-shopname"},"المول: بعد القضايا"),pc.length?W("ul",{className:"wa-postlist"},pc.map(c=>{let P=WA_POST[c],it=WA_ITEMS[P.k],own=!!items[P.k];return W("li",{key:c,"data-post":c},W("b",null,P.t),own?W("p",{className:"wa-note"},"معاك: ",it.name,". ",P.line):W("p",{className:"wa-note"},"اختياري: ",it.name," بـ ",it.price," عملة",it.price>bal?" (محتاج عملات أكتر)":""))})):W("p",null,"لسه مخلصتش قضية. بعد كل قضية هتلاقي هنا حاجة اختيارية من المول تكمل بيها الأثر."),W("div",{className:"wa-notes"},W("button",{type:"button",className:"wa-btn","data-hub-enter":"1",onClick:()=>{setHub(!1);enter()}},"ادخل المول"),W("button",{type:"button",className:"wa-btn ghost","data-hub-close":"1",onClick:()=>setHub(!1)},"إغلاق")))));
 let body=null;
 if(panel==="done"&&rec)body=W("div",{className:"wa-cash"},W("div",{className:"wa-cashier"},"الكاشير"),W("p",null,"الحساب ",rec.total," عملة. دفعت ",rec.note," والباقي ",W("b",null,rec.change)," عملة."),W("p",{className:"wa-note"},"اشتريت: ",rec.list.join("، ")),W("p",null,"شكرًا ليك! الحاجات دي هتساعدك في المهمات المكتوبة جنبها."),W("button",{type:"button",className:"wa-btn","data-wa-close":"1",onClick:()=>{setPanel(null);setRec(null)}},"تمام"));
@@ -1753,25 +1753,25 @@ react/cjs/react-jsx-runtime.production.js:
 (function(){
   var KEY='wa3i-placed-v1';
   var SPOT={
-    seeds_olive:{x:1000,y:900,verb:'ازرع',done:'زرعت شتلة الزيتون في الساحة.',kind:'tree'},
-    seeds_palm:{x:1060,y:815,verb:'ازرع',done:'زرعت النخلة الصغيرة.',kind:'palm'},
-    seeds_lemon:{x:935,y:820,verb:'ازرع',done:'زرعت شتلة الليمون.',kind:'tree'},
-    flowers:{x:875,y:925,verb:'ازرع',done:'زرعت الورد في الساحة.',kind:'flower'},
-    clean:{x:855,y:1035,verb:'حط',done:'حطيت عدة النضافة في الساحة.',kind:'box'},
-    soil:{x:975,y:1055,verb:'حط',done:'حطيت عدة اختبار التربة.',kind:'box'},
-    papers:{x:1085,y:1125,verb:'حط',done:'حطيت ورق الجلسات.',kind:'box'},
-    flyers:{x:1205,y:1135,verb:'علّق',done:'علّقت الفلايرز.',kind:'poster'},
-    factcard:{x:1310,y:1065,verb:'حط',done:'حطيت كروت التحقق.',kind:'box'},
-    safeposter:{x:1350,y:960,verb:'علّق',done:'علّقت بوستر أمان الحسابات.',kind:'poster'},
-    privacy:{x:1290,y:860,verb:'حط',done:'حطيت كارت الخصوصية.',kind:'box'},
-    planner:{x:1185,y:800,verb:'حط',done:'حطيت مفكرة النوم والمذاكرة.',kind:'box'},
-    survey:{x:1520,y:690,verb:'حط',done:'حطيت صندوق الاقتراحات.',kind:'box'},
-    folder:{x:1570,y:775,verb:'حط',done:'حطيت ملف التوثيق.',kind:'box'},
-    sign:{x:1610,y:865,verb:'علّق',done:'علّقت ملصق خط النجدة.',kind:'poster'},
-    juice:{x:1550,y:945,verb:'حط',done:'حطيت العصاير والسناكس.',kind:'box'},
-    aid:{x:1470,y:1010,verb:'حط',done:'حطيت شنطة الإسعافات.',kind:'box'},
-    cones:{x:1470,y:640,verb:'حط',done:'حطيت الأقماع عند التقاطع.',kind:'cone'},
-    medbox:{x:1650,y:960,verb:'حط',done:'حطيت علبة تنظيم الأدوية.',kind:'box'}
+    seeds_olive:{x:820,y:935,verb:'ازرع',done:'زرعت شتلة الزيتون في الساحة.',kind:'tree'},
+    seeds_palm:{x:1030,y:655,verb:'ازرع',done:'زرعت النخلة الصغيرة.',kind:'palm'},
+    seeds_lemon:{x:920,y:815,verb:'ازرع',done:'زرعت شتلة الليمون.',kind:'tree'},
+    flowers:{x:950,y:655,verb:'ازرع',done:'زرعت الورد في الساحة.',kind:'flower'},
+    clean:{x:950,y:1000,verb:'حط',done:'حطيت عدة النضافة في الساحة.',kind:'box'},
+    soil:{x:1030,y:1000,verb:'حط',done:'حطيت عدة اختبار التربة.',kind:'box'},
+    papers:{x:940,y:880,verb:'حط',done:'حطيت ورق الجلسات.',kind:'box'},
+    flyers:{x:1660,y:715,verb:'علّق',done:'علّقت الفلايرز.',kind:'poster'},
+    factcard:{x:1405,y:885,verb:'حط',done:'حطيت كروت التحقق.',kind:'box'},
+    safeposter:{x:740,y:935,verb:'علّق',done:'علّقت بوستر أمان الحسابات.',kind:'poster'},
+    privacy:{x:1085,y:872,verb:'حط',done:'حطيت كارت الخصوصية.',kind:'box'},
+    planner:{x:845,y:815,verb:'حط',done:'حطيت مفكرة النوم والمذاكرة.',kind:'box'},
+    survey:{x:1395,y:668,verb:'حط',done:'حطيت صندوق الاقتراحات.',kind:'box'},
+    folder:{x:1560,y:755,verb:'حط',done:'حطيت ملف التوثيق.',kind:'box'},
+    sign:{x:1480,y:760,verb:'علّق',done:'علّقت ملصق خط النجدة.',kind:'poster'},
+    juice:{x:1385,y:1000,verb:'حط',done:'حطيت العصاير والسناكس.',kind:'box'},
+    aid:{x:1460,y:1000,verb:'حط',done:'حطيت شنطة الإسعافات.',kind:'box'},
+    cones:{x:1460,y:655,verb:'حط',done:'حطيت الأقماع عند التقاطع.',kind:'cone'},
+    medbox:{x:1290,y:895,verb:'حط',done:'حطيت علبة تنظيم الأدوية.',kind:'box'}
   };
   window.__wa3iSpot=SPOT;
   function placed(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}
