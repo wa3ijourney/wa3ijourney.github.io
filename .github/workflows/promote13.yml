@@ -1,0 +1,102 @@
+name: promote-go13
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/promote13.yml']
+permissions:
+  contents: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch live pages (go12 to go13, ios12 to ios13) and verify
+        run: |
+          set -e
+          [ "$(md5sum index.html | cut -d' ' -f1)" = "9538f750d0b1be4f7422ad4c042a0cca" ]
+          [ "$(md5sum ios-install.html | cut -d' ' -f1)" = "769a653ea0ceafcb4025303c0b3a583b" ]
+          cat > /tmp/patch13.py <<'PYEOF'
+import sys
+src,dst=sys.argv[1],sys.argv[2]
+t=open(src,encoding='utf8',newline='').read()
+def rep(old,new):
+    global t
+    assert t.count(old)==1,(old[:70],t.count(old))
+    t=t.replace(old,new)
+
+# 1) دفتر المهام (city journal) must never crash when the run has no known case
+rep('function Dx({j:e,r:t,tab:n,setTab:a,onClose:i,walkTo:l}){let s=xt[t.caseId],',
+    'function Dx({j:e,r:t,tab:n,setTab:a,onClose:i,walkTo:l}){let s=xt[t.caseId];if(!s)return (0,T.jsx)(Cn,{title:"دفتر المهام",onClose:i,children:(0,T.jsx)("p",{children:"مفيش قضية مفتوحة دلوقتي. ارجع للحي وكمّل من مكانك."})});')
+
+# 2) active-situation scan must tolerate a saved world that lacks an event id
+rep('var Vn=e=>qn.filter(t=>e.events[t.id].status==="active");',
+    'var Vn=e=>qn.filter(t=>e.events[t.id]&&e.events[t.id].status==="active");')
+
+# 3) district recap must tolerate missing event rows
+rep('a=qn.map(y=>e.events[y.id]).filter(y=>y.status==="resolved").length,i=qn.filter(y=>e.events[y.id].status==="expired"&&!e.events[y.id].taken.length).length',
+    'a=qn.map(y=>e.events[y.id]).filter(y=>y&&y.status==="resolved").length,i=qn.filter(y=>e.events[y.id]&&e.events[y.id].status==="expired"&&!(e.events[y.id].taken||[]).length).length')
+
+# 4) safety net: a render/runtime error shows a recovery card instead of a blank navy screen
+SAFE = r'''
+// شبكة أمان: لو حصل خطأ وقت اللعب، تظهر شاشة استرجاع بدل شاشة فاضية
+(function () {
+  var shown = false;
+  function css() {
+    var st = document.createElement('style');
+    st.textContent = '#wa-safe{position:fixed;inset:0;z-index:99999;background:#0c1530;display:flex;align-items:center;justify-content:center;padding:24px;color:#eef2ff}#wa-safe .c{max-width:340px;width:100%;text-align:center;background:#152043;border:1px solid #2b3a6b;border-radius:18px;padding:22px 18px}#wa-safe .i{width:46px;height:46px;line-height:42px;margin:0 auto;border-radius:50%;border:2px solid #f4c35a;color:#f4c35a;font-weight:800;font-size:1.4rem;text-align:center;box-sizing:border-box}#wa-safe h2{font-size:1.15rem;margin:8px 0 6px}#wa-safe p{font-size:.95rem;line-height:1.8;opacity:.92;margin:0 0 16px}#wa-safe button{background:#f4c35a;color:#1b1020;border:0;border-radius:12px;padding:12px 20px;font-weight:800;font-size:1rem;font-family:inherit;cursor:pointer}';
+    document.head.appendChild(st);
+  }
+  function show() {
+    if (shown) return;
+    if (document.getElementById('wa-safe')) { shown = true; return; }
+    shown = true;
+    try {
+      css();
+      var d = document.createElement('div');
+      d.id = 'wa-safe';
+      d.setAttribute('dir', 'rtl');
+      d.innerHTML = '<div class="c"><div class="i">!</div><h2>حصلت مشكلة صغيرة</h2><p>تقدمك محفوظ زي ما هو. دوس «رجّعني» وهتكمل من نفس المكان.</p><button type="button" id="wa-safe-back">رجّعني للعبة</button></div>';
+      document.body.appendChild(d);
+      document.getElementById('wa-safe-back').addEventListener('click', function () { location.reload(); });
+    } catch (e) {}
+  }
+  window.addEventListener('error', function (ev) {
+    if (ev && ev.target && ev.target !== window) return;
+    var m = (ev && (ev.message || '')) + '';
+    if (/ResizeObserver/i.test(m)) return;
+    setTimeout(function () { if (!document.getElementById('wa-safe')) show(); }, 500);
+  });
+  window.addEventListener('unhandledrejection', function () {
+    setTimeout(function () { if (!document.getElementById('wa-safe')) show(); }, 500);
+  });
+  var big = false, small = 0;
+  setInterval(function () {
+    var r = document.getElementById('root');
+    if (!r) return;
+    var n = r.innerHTML.length;
+    if (n > 2000) { big = true; small = 0; }
+    else if (big && n < 200) { small++; if (small >= 3) show(); }
+    else small = 0;
+  }, 1200);
+})();
+'''
+anchor='</script></body></html>'
+if t.count(anchor)!=1:
+    anchor='</script>\n</body></html>'
+assert t.count(anchor)==1,(anchor,t.count(anchor))
+t=t.replace(anchor, SAFE+anchor)
+open(dst,'w',encoding='utf8',newline='').write(t)
+print('written',dst,len(t))
+
+PYEOF
+          python3 /tmp/patch13.py index.html /tmp/go13.html
+          python3 /tmp/patch13.py ios-install.html /tmp/ios13.html
+          [ "$(md5sum /tmp/go13.html | cut -d' ' -f1)" = "860a6973c569f1311e32a0deea9dc560" ]
+          [ "$(md5sum /tmp/ios13.html | cut -d' ' -f1)" = "f8402e9537c2769824bba0e3ff965504" ]
+          cp /tmp/go13.html index.html
+          cp /tmp/ios13.html ios-install.html
+          git config user.name "wa3i-release"
+          git config user.email "wa3i-release@users.noreply.github.com"
+          git add index.html ios-install.html
+          git commit -m "Add crash recovery screen and null guards (go13)"
+          git push
