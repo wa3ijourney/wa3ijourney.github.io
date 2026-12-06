@@ -1,0 +1,42 @@
+name: beta-use2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build beta page
+        run: |
+          python3 - <<'PY'
+          import hashlib, sys
+          s = open('index.html', encoding='utf-8').read()
+          R = []
+          R.append(('}else if(goCase){goCase(it.mission)};',
+                    '}else{try{var _u=String(it.use||"").split(":")[0];setToast(_u?("\u0627\u0644\u062d\u0627\u062c\u0629 \u062f\u064a \u0628\u062a\u062a\u062d\u0637 \u062c\u0648\u0647 \u0645\u0647\u0645\u0629 \u00ab"+_u+"\u00bb. \u0627\u0641\u062a\u062d \u0627\u0644\u0645\u0647\u0645\u0629 \u0648\u062d\u0637\u0647\u0627 \u0647\u0646\u0627\u0643."):"\u0627\u0644\u062d\u0627\u062c\u0629 \u062f\u064a \u0645\u0644\u0647\u0627\u0634 \u0645\u0643\u0627\u0646 \u062a\u062d\u0637\u0647\u0627 \u0641\u064a\u0647 \u0647\u0646\u0627.");setTimeout(function(){setToast(null)},6000)}catch(_){}};'))
+          R.append(('if(goCase)setTimeout(()=>goCase(it.mission),60);setToast("\u062e\u0631\u062c\u0646\u0627 \u0645\u0646 \u0627\u0644\u0645\u0647\u0645\u0629 \u0627\u0644\u0634\u063a\u0627\u0644\u0629 \u0648\u062d\u0641\u0637\u0646\u0627 \u062a\u0642\u062f\u0645\u0643. \u0627\u0631\u062c\u0639\u0644\u0647\u0627 \u0645\u0646 \u00ab\u0643\u0645\u0651\u0644 \u0631\u062d\u0644\u0629 \u0627\u0644\u0645\u062f\u0646\u00bb \u0641\u064a \u0623\u064a \u0648\u0642\u062a.");',
+                    'var _u2=String(it.use||"").split(":")[0];setToast(_u2?("\u062e\u0631\u062c\u0646\u0627 \u0645\u0646 \u0627\u0644\u0645\u0647\u0645\u0629 \u0627\u0644\u0634\u063a\u0627\u0644\u0629 \u0648\u062d\u0641\u0637\u0646\u0627 \u062a\u0642\u062f\u0645\u0643. \u0627\u0644\u062d\u0627\u062c\u0629 \u062f\u064a \u0628\u062a\u062a\u062d\u0637 \u062c\u0648\u0647 \u0645\u0647\u0645\u0629 \u00ab"+_u2+"\u00bb."):"\u062e\u0631\u062c\u0646\u0627 \u0645\u0646 \u0627\u0644\u0645\u0647\u0645\u0629 \u0627\u0644\u0634\u063a\u0627\u0644\u0629 \u0648\u062d\u0641\u0637\u0646\u0627 \u062a\u0642\u062f\u0645\u0643.");'))
+          R.append((';setToast(cu?"\u0641\u062a\u062d\u0646\u0627 \u0644\u0643 \u0627\u0644\u0645\u0647\u0645\u0629. \u0648\u0635\u0651\u0644\u062a\u0643 \u062c\u0646\u0628 \u0627\u0644\u0645\u0643\u0627\u0646 \u0627\u0644\u0645\u0639\u0644\u0651\u0645. \u0627\u0636\u063a\u0637 \u00ab"+cu.label+"\u00bb.":"\u0641\u062a\u062d\u0646\u0627 \u0644\u0643 \u0627\u0644\u0645\u0647\u0645\u0629.");setTimeout(()=>setToast(null),5500)}catch(_){}};let bBtn=',
+                    ';if(cu){setToast("\u0641\u062a\u062d\u0646\u0627 \u0644\u0643 \u0627\u0644\u0645\u0647\u0645\u0629. \u0648\u0635\u0651\u0644\u062a\u0643 \u062c\u0646\u0628 \u0627\u0644\u0645\u0643\u0627\u0646 \u0627\u0644\u0645\u0639\u0644\u0651\u0645. \u0627\u0636\u063a\u0637 \u00ab"+cu.label+"\u00bb.");setTimeout(()=>setToast(null),5500)}}catch(_){}};let bBtn='))
+          for a, b in R:
+              n = s.count(a)
+              if n != 1:
+                  print('FAIL count', n, a[:60]); sys.exit(1)
+              s = s.replace(a, b)
+          if '__wa3iAudio' in s or '<audio' in s or '/audio/' in s:
+              print('FAIL audio markers present'); sys.exit(1)
+          h = hashlib.md5(s.encode('utf-8')).hexdigest()
+          print('md5', h)
+          if h != 'a855d3cfeae64ac9ef415dd6323e2a36':
+              print('FAIL md5 mismatch'); sys.exit(1)
+          open('beta-use2.html', 'w', encoding='utf-8').write(s)
+          PY
+      - name: commit
+        run: |
+          git config user.name "wa3i-agent"
+          git config user.email "agent@users.noreply.github.com"
+          git add beta-use2.html
+          git commit -m "beta: use button no longer opens mission cards"
+          git push
