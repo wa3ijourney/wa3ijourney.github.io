@@ -1,0 +1,23 @@
+name: main-spots3
+on:
+  push:
+    paths:
+      - '*zz-v3.py'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build
+        run: |
+          test "$(md5sum index.html | cut -d' ' -f1)" = "40779afc22bc73026ad453cb0073eec3" || grep -q 'ids.some(k=>items\[k\])?' index.html
+          for f in *zz-v3.py; do echo "using $f"; python3 "$f"; done
+      - name: commit
+        run: |
+          git config user.name "wa3i-agent"
+          git config user.email "agent@users.noreply.github.com"
+          git add index.html ios-install.html
+          git commit -m "main: spots beside palms trees benches, used items leave the sheet" || true
+          git push
