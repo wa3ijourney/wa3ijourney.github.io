@@ -2869,7 +2869,7 @@ window.__wa3iFemText=function(t){try{if(window.__wa3iFem()&&Object.prototype.has
       w.__pg=1; A[k]=w;
     });
   })();
-  var CTX=null, Q=[], PLAYING=false, CUR=null, SEEN=Object.create(null), GEN=0, LAST_MUT=Date.now(), WASOPEN=false, PENDING=0;
+  var CTX=null, Q=[], PLAYING=false, CUR=null, SEEN=Object.create(null), GEN=0, LAST_MUT=Date.now(), WASOPEN=false, PENDING=0, LASTPAN=null;
   window.__wa3iPanelPath=window.__wa3iPanelPath||[];
   window.__wa3iPanelStarts=window.__wa3iPanelStarts||[];
   function norm(t){ try{ return A.norm(t) }catch(e){ return String(t||'') } }
@@ -2899,6 +2899,25 @@ window.__wa3iFemText=function(t){try{if(window.__wa3iFem()&&Object.prototype.has
     try{ if(CUR){ var c=CUR; CUR=null; c.onended=null; c.stop(0); } }catch(e){}
     PLAYING=false;
   }
+  var BUF=Object.create(null), LOAD=Object.create(null);
+  function load(id){
+    if(BUF[id]) return Promise.resolve(BUF[id]);
+    if(LOAD[id]) return LOAD[id];
+    var c=ctx(); if(!c) return Promise.reject(new Error('noctx'));
+    var p=(async function(){
+      var u=''; try{ u=A.url(id) }catch(e){}
+      if(!u) throw new Error('nourl');
+      var r=await fetch(u);
+      if(!r.ok){ var u2=''; try{ u2=A.urlBase(id) }catch(e){} if(u2&&u2!==u) r=await fetch(u2) }
+      if(!r.ok) throw new Error('http'+r.status);
+      var ab=await r.arrayBuffer();
+      var buf=await new Promise(function(res,rej){ try{ c.decodeAudioData(ab,res,rej) }catch(e){ rej(e) } });
+      BUF[id]=buf; return buf;
+    })();
+    LOAD[id]=p;
+    p.catch(function(){ try{ delete LOAD[id] }catch(e){} });
+    return p;
+  }
   function pump(){
     if(PLAYING) return;
     var id=Q.shift(); if(!id) return;
@@ -2907,13 +2926,7 @@ window.__wa3iFemText=function(t){try{if(window.__wa3iFem()&&Object.prototype.has
     (async function(){
       var node=null;
       try{
-        var u=''; try{ u=A.url(id) }catch(e){}
-        if(!u) throw new Error('nourl');
-        var r=await fetch(u);
-        if(!r.ok){ var u2=''; try{ u2=A.urlBase(id) }catch(e){} if(u2&&u2!==u) r=await fetch(u2) }
-        if(!r.ok) throw new Error('http'+r.status);
-        var ab=await r.arrayBuffer();
-        var buf=await new Promise(function(res,rej){ try{ c.decodeAudioData(ab,res,rej) }catch(e){ rej(e) } });
+        var buf=await load(id);
         if(g!==GEN) return;
         node=c.createBufferSource(); node.buffer=buf; node.connect(c.destination); CUR=node;
         await new Promise(function(done){
@@ -2922,11 +2935,12 @@ window.__wa3iFemText=function(t){try{if(window.__wa3iFem()&&Object.prototype.has
           node.onended=end;
           var tm=setTimeout(end, Math.round((buf.duration||6)*1000)+800);
           node.start(0);
-          window.__wa3iPanelStarts.push({id:id,dur:Math.round((buf.duration||0)*1000)/1000,at:Math.round(performance.now())});
+          window.__wa3iPanelStarts.push({id:id,dur:Math.round((buf.duration||0)*1000)/1000,at:Math.round(performance.now()),since:window.__wa3iOpenT?Math.round(performance.now()-window.__wa3iOpenT):null});
         });
       }catch(e){}
       if(g!==GEN) return;
-      PLAYING=false; CUR=null; pump();
+      PLAYING=false; CUR=null;
+      if(Q.length){ setTimeout(function(){ if(g===GEN) pump(); }, 320) } else { pump() }
     })();
   }
   function optIdFor(el,t){
@@ -2956,6 +2970,7 @@ window.__wa3iFemText=function(t){try{if(window.__wa3iFem()&&Object.prototype.has
       if(!id) id=optIdFor(el,t);
       if(!id) return false;
       SEEN[k]=now; if(el) el.__wa3iPv=k;
+      try{ load(id) }catch(e){}
       window.__wa3iPanelPath.push('say:'+id);
       Q.push(id); pump();
       return true;
@@ -2978,10 +2993,12 @@ window.__wa3iFemText=function(t){try{if(window.__wa3iFem()&&Object.prototype.has
   function scan(){
     var ps=panels();
     window.__wa3iPanelOpen = ps.length>0;
-    if(window.__wa3iPanelOpen && !WASOPEN){ try{ A.stop() }catch(e){} LAST_MUT=Date.now() }
+    var p0=ps.length?ps[0]:null;
+    if(p0!==LASTPAN){ LASTPAN=p0; if(p0) window.__wa3iOpenT=performance.now() }
+    if(window.__wa3iPanelOpen && !WASOPEN){ try{ A.stop() }catch(e){} LAST_MUT=Date.now(); window.__wa3iOpenT=performance.now() }
     WASOPEN=window.__wa3iPanelOpen;
     if(!ps.length){ if(PLAYING||Q.length) stopNow(); return }
-    if(Date.now()-LAST_MUT < 320){ if(!PENDING){ PENDING=1; setTimeout(function(){ PENDING=0; try{ scan() }catch(e){} }, 340) } return }
+    if(Date.now()-LAST_MUT < 110){ if(!PENDING){ PENDING=1; setTimeout(function(){ PENDING=0; try{ scan() }catch(e){} }, 130) } return }
     var lines=[], btns=[];
     for(var p=0;p<ps.length;p++){
       var pan=ps[p];
@@ -3005,7 +3022,7 @@ window.__wa3iFemText=function(t){try{if(window.__wa3iFem()&&Object.prototype.has
           var after=document.querySelectorAll('[role=dialog],.sheet,.talk,.mission,.interior-view,.wa-an-sheet').length;
           if(after===before && vis(b)) say(b,t);
         }catch(e){}
-      },220);
+      },60);
     }catch(e){}
   },true);
   setInterval(function(){ try{ scan() }catch(e){} },400);
