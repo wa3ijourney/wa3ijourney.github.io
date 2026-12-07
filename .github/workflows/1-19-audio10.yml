@@ -1,0 +1,16 @@
+name: beta-audio10
+on:
+  push:
+    paths:
+      - '.github/workflows/19-audio10.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build beta page
+        run: |
+          for f in *zzz-audio10.py; do python3 "$f"; done
