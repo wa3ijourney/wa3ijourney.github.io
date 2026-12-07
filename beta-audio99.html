@@ -2869,7 +2869,7 @@ window.__wa3iFemText=function(t){try{if(window.__wa3iFem()&&Object.prototype.has
       w.__pg=1; A[k]=w;
     });
   })();
-  var CTX=null, Q=[], PLAYING=false, CUR=null, SEEN=Object.create(null), GEN=0, LAST_MUT=Date.now(), WASOPEN=false;
+  var CTX=null, Q=[], PLAYING=false, CUR=null, SEEN=Object.create(null), GEN=0, LAST_MUT=Date.now(), WASOPEN=false, PENDING=0;
   window.__wa3iPanelPath=window.__wa3iPanelPath||[];
   window.__wa3iPanelStarts=window.__wa3iPanelStarts||[];
   function norm(t){ try{ return A.norm(t) }catch(e){ return String(t||'') } }
@@ -2981,7 +2981,7 @@ window.__wa3iFemText=function(t){try{if(window.__wa3iFem()&&Object.prototype.has
     if(window.__wa3iPanelOpen && !WASOPEN){ try{ A.stop() }catch(e){} LAST_MUT=Date.now() }
     WASOPEN=window.__wa3iPanelOpen;
     if(!ps.length){ if(PLAYING||Q.length) stopNow(); return }
-    if(Date.now()-LAST_MUT < 320) return;
+    if(Date.now()-LAST_MUT < 320){ if(!PENDING){ PENDING=1; setTimeout(function(){ PENDING=0; try{ scan() }catch(e){} }, 340) } return }
     var lines=[], btns=[];
     for(var p=0;p<ps.length;p++){
       var pan=ps[p];
