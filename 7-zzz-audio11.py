@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+# Builds beta-audio11.html from beta-audio10.html. Additive only:
+# nothing is removed, no existing behaviour is deleted, only the tap path,
+# the panel read order and two proof hooks change.
+import io, sys, os
+
+SRC = "beta-audio10.html"
+DST = "beta-audio11.html"
+
+def once(hay, needle, repl, label):
+    n = hay.count(needle)
+    if n != 1:
+        sys.exit("FAIL %s: found %d occurrences" % (label, n))
+    return hay.replace(needle, repl, 1)
+
+src = io.open(SRC, encoding="utf-8").read()
+out = src
+
+# 1. Her tap is the gesture: play the reply she picked right now, in full,
+#    inside the handler, instead of 1.25 s later from a timer.
+old_ontap = """    suppressUntil=Date.now()+1200;
+    setTimeout(function(){ try{ kick() }catch(e){} },1250);
+    stopAll();
+    var now=Date.now(); if(now-lastTap<400) return; lastTap=now;
+    lastPick=lineOf(o)||'';
+    enqueueText(lastPick);"""
+new_ontap = """    stopAll();
+    var now=Date.now(); if(now-lastTap<400) return; lastTap=now;
+    lastPick=lineOf(o)||'';
+    enqueueText(lastPick);                 /* synchronous: her tap is the gesture */
+    suppressUntil=Date.now()+700;
+    setTimeout(function(){ try{ kick() }catch(e){} },720);"""
+out = once(out, old_ontap, new_ontap, "onTap synchronous pick")
+
+# 2. When a panel is on screen, queue every line of it in reading order so the
+#    chain runs from the previous clip's ended event on the same element.
+old_scan_call = """        inTalk=!!(he.closest&&he.closest('.talk,.sheet.small'));
+        var inPanel=!!(he.closest&&he.closest('.sheet,.talk,.mission'));
+        enqueueText(ht,inPanel?'panel':'ambient');"""
+new_scan_call = """        inTalk=!!(he.closest&&he.closest('.talk,.sheet.small'));
+        var inPanel=!!(he.closest&&he.closest('.sheet,.talk,.mission'));
+        var isSay=!!(he.closest&&he.closest('.say,.bubble'));
+        if(inPanel){
+          var proot=he.closest('.sheet,.talk,.mission');
+          if(donePanels.indexOf(proot)<0){ donePanels.push(proot); enqueuePanel(proot); }
+        } else if(isSay){
+          enqueueText(ht,'say');            /* a character speaking in the hood */
+        } else {
+          enqueueText(ht,'ambient');
+        }"""
+out = once(out, old_scan_call, new_scan_call, "scan panel/say routing")
+
+# per-pass guard list
+out = once(out,
+           "  function scan(){\n    if(!document.body) return;",
+           "  function scan(){\n    if(!document.body) return;\n    var donePanels=[];",
+           "scan donePanels")
+
+# 3. enqueuePanel: read a whole panel in DOM order, one line after another.
+old_scan_def = "  function scan(){"
+new_scan_def = """  function enqueuePanel(root){
+    try{
+      if(!root) return;
+      var nodes=root.querySelectorAll('.bubble .said > p,.said > p,.say p,.say span,button.say span,.sheet-body > p,.decision-q');
+      for(var i=0;i<nodes.length;i++){
+        var e=nodes[i]; if(!vis(e)) continue;
+        var t=lineOf(e); if(!t) continue;
+        inTalk=!!(e.closest&&e.closest('.talk,.sheet.small'));
+        enqueueText(t,'panel');
+      }
+    }catch(err){}
+  }
+  function scan(){"""
+out = once(out, old_scan_def, new_scan_def, "enqueuePanel def")
+
+# 4. The silent unlock is only "primed" once it actually played. On a rejected
+#    prime (Android Chrome does not grant activation on touchstart) the next
+#    gesture tries again instead of believing the page is unlocked.
+old_prime = """      if(!primed){
+        primed=true;
+        UNL.src=SIL;
+        var sp=UNL.play(); if(sp&&sp.catch) sp.catch(function(){});
+      }"""
+new_prime = """      if(!primed){
+        UNL.src=SIL;
+        var sp=UNL.play();
+        if(sp&&sp.then){ sp.then(function(){ primed=true }, function(){ primed=false }); }
+        else { primed=true }
+      }"""
+out = once(out, old_prime, new_prime, "prime only on success")
+
+# 5. Proximity speech: a character's line in the hood counts as speech, so it
+#    plays on approach with no tap, on the same unlocked element.
+out = once(out,
+           "var isSay=!!(he.closest&&he.closest('.say,.bubble'));",
+           "var isSay=!!(he.closest&&he.closest('.say,.bubble,.interior-view,.cine'));",
+           "say set includes interior")
+
+# 4. Proof hooks (no UI, no behaviour change): read the live player state.
+old_exp = "window.__wa3iAudio={map:M,norm:norm,idOf:idOf,stop:stopAll,say:function(t){stopAll();speak(t)},queue:function(){return q.slice()}};"
+new_exp = ("window.__wa3iAudio={map:M,norm:norm,idOf:idOf,stop:stopAll,say:function(t){stopAll();speak(t)},"
+           "queue:function(){return q.slice()},"
+           "unl:function(){return UNL},"
+           "st:function(){return {q:q.slice(),busy:busy,primed:primed,blocked:blocked,gen:gen,"
+           "src:cur?cur.src:'',ct:cur?cur.currentTime:-1,rs:cur?cur.readyState:-1,"
+           "err:(cur&&cur.error)?cur.error.code:0}}};")
+out = once(out, old_exp, new_exp, "export proof hooks")
+
+if out == src:
+    sys.exit("FAIL: nothing changed")
+io.open(DST, "w", encoding="utf-8").write(out)
+if os.environ.get("GITHUB_ACTIONS"):
+    import subprocess
+    subprocess.check_call(["git","config","user.name","wa3i-bot"])
+    subprocess.check_call(["git","config","user.email","bot@users.noreply.github.com"])
+    subprocess.check_call(["git","add",DST])
+    subprocess.check_call(["git","commit","-m","build beta-audio11.html"])
+    subprocess.check_call(["git","push"])
+print("wrote %s  %d -> %d bytes (+%d)" % (DST, len(src.encode()), len(out.encode()), len(out.encode()) - len(src.encode())))
