@@ -2140,6 +2140,19 @@ react/cjs/react-jsx-runtime.production.js:
   function kick(){ if(t) return; t=setTimeout(function(){ t=null; try{ scan() }catch(e){} },140) }
   var lastTap=0;
   function onTap(ev){
+    try{
+      var sk=ev.target&&ev.target.closest?ev.target.closest('button'):null;
+      if(sk){
+        var stx=norm(sk.textContent||'');
+        if(stx==='تخطي'||stx==='تخطى'){
+          stopAll(); lastPick=''; lastSaidId=''; lastCapTxt='';
+          suppressUntil=Date.now()+1500;
+          var cc=document.querySelector('.cine .caption p');
+          if(cc){ cc.__wa3iL=lineOf(cc)||''; }
+          return;
+        }
+      }
+    }catch(e){}
     var o=ev.target&&ev.target.closest?ev.target.closest('.option,.choices > button,.choices button'):null;
     if(!o){
       return;
