@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>وعي — حي النخيل</title>
+<style>html,body{margin:0;background:#0d0f12;color:#e8e2d4;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}#ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-size:16px;padding:24px;text-align:center}#ld b{font-size:20px}#ld small{opacity:.7;line-height:1.6}</style>
+</head>
+<body>
+<div id="ld"><b>بنجهّز حي النخيل…</b><small id="ldm">بتنزّل الصفحة</small></div>
+<script>
+(function(){
+  var PARTS=["13-p10-part01.bin","14-p10-part02.bin","15-p10-part03.bin","16-p10-part04.bin","23-p10-part05.bin","22-p10-part06.bin","5-p10-part07.bin","20-p10-part08.bin"];
+  var box=document.getElementById('ld'), msg=document.getElementById('ldm');
+  function fail(t){ try{ box.innerHTML='<b>مش قادر أحمّل الصفحة</b><small>'+t+'</small>' }catch(e){} }
+  function get(n){
+    return fetch(n,{cache:'no-store'}).then(function(r){
+      if(!r.ok) throw new Error(n+' → '+r.status);
+      return r.arrayBuffer();
+    });
+  }
+  var jobs=[]; for(var i=0;i<PARTS.length;i++) jobs.push(get(PARTS[i]));
+  Promise.all(jobs).then(function(bufs){
+    var len=0,k;
+    for(k=0;k<bufs.length;k++) len+=bufs[k].byteLength;
+    var all=new Uint8Array(len), off=0;
+    for(k=0;k<bufs.length;k++){ all.set(new Uint8Array(bufs[k]),off); off+=bufs[k].byteLength; }
+    var txt=new TextDecoder('utf-8').decode(all);
+    var dir=location.href.replace(/[^\/]*$/,'');
+    txt=txt.replace(/<head([^>]*)>/i,'<head$1><base href="'+dir+'">');
+    document.open(); document.write(txt); document.close();
+  }).catch(function(e){ fail(String(e&&e.message||e)); });
+})();
+</script>
+</body>
+</html>
