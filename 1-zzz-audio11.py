@@ -181,6 +181,149 @@ B_BOOT = """  var lastCapTxt='', lastCapAt=0, lastAutoAt=0;
   function boot(){"""
 out = once(out, A_BOOT, B_BOOT, "cine auto-advance")
 
+
+# 8. «تخطي» silences at once: the skip control stops the clip and empties the
+#    queue, and the caption she skipped is not read afterwards.
+A_TAP = """  function onTap(ev){
+    var o=ev.target&&ev.target.closest?ev.target.closest('.option,.choices > button,.choices button'):null;"""
+B_TAP = """  function onTap(ev){
+    try{
+      var sk=ev.target&&ev.target.closest?ev.target.closest('button'):null;
+      if(sk){
+        var stx=norm(sk.textContent||'');
+        if(stx==='تخطي'||stx==='تخطى'){
+          stopAll(); lastPick=''; lastSaidId=''; lastCapTxt='';
+          suppressUntil=Date.now()+1500;
+          var cc=document.querySelector('.cine .caption p');
+          if(cc){ cc.__wa3iL=lineOf(cc)||''; claimMuteTxt=lineOf(cc)||''; claimMuteAt=Date.now(); }
+          claimTxt='';
+          return;
+        }
+      }
+    }catch(e){}
+    var o=ev.target&&ev.target.closest?ev.target.closest('.option,.choices > button,.choices button'):null;"""
+out = once(out, A_TAP, B_TAP, "skip silences")
+
+
+# 9. The case card stops sitting over the play area + help opens once.
+A_BODY = "<body>"
+B_BODY = """<body>
+<script>window.__wa3iHelpSeen=(function(){try{return localStorage.getItem('wa3i_help_seen_v1')==='1'}catch(e){return false}})();</script>"""
+out = once(out, A_BODY, B_BODY, "help flag init")
+
+A_HELP = 'D&&m<0&&(0,T.jsxs)(Cn,{title:"\u0625\u0632\u0627\u064a \u062a\u062a\u062d\u0631\u0643"'
+B_HELP = 'D&&m<0&&!window.__wa3iHelpSeen&&(0,T.jsxs)(Cn,{title:"\u0625\u0632\u0627\u064a \u062a\u062a\u062d\u0631\u0643"'
+out = once(out, A_HELP, B_HELP, "help opens once")
+
+A_YALLA = '{"data-help":"1",onClick:()=>M(!1),children:"\u064a\u0644\u0627"}'
+B_YALLA = '{"data-help":"1",onClick:()=>{try{localStorage.setItem(\'wa3i_help_seen_v1\',\'1\')}catch(e){}window.__wa3iHelpSeen=true;M(!1)},children:"\u064a\u0644\u0627"}'
+out = once(out, A_YALLA, B_YALLA, "help marks seen")
+
+CARD = """
+<script>
+/* wa3i case card: never covers the joystick, dismisses once per case. */
+(function(){
+  try{
+    var st=document.createElement('style');
+    st.textContent='.cine.wa3i-play{pointer-events:none}.cine.wa3i-play>*{pointer-events:none}.cine.wa3i-play .caption{margin:calc(6px + env(safe-area-inset-top,0px)) auto auto;max-height:18vh;width:100%;border-radius:0 0 14px 14px;padding:6px 12px;overflow:auto}.cine.wa3i-dismissed .caption{display:none}';
+    document.head.appendChild(st);
+  }catch(e){}
+  function key(t){ return 'wa3i_card_seen_'+String(t||'').slice(0,40); }
+  setInterval(function(){
+    try{
+      var cine=document.querySelector('.cine'); if(!cine) return;
+      if(document.querySelector('canvas')) cine.classList.add('wa3i-play'); else cine.classList.remove('wa3i-play');
+      var cap=cine.querySelector('.caption'); if(!cap) return;
+      var sm=cap.querySelector('small'); var k=key(sm?sm.textContent:'');
+      var seen=false; try{ seen=localStorage.getItem(k)==='1'; }catch(e){}
+      if(seen){ cine.classList.add('wa3i-dismissed'); return; }
+      if(cap.querySelector('.wa3i-x')) return;
+      var x=document.createElement('button'); x.type='button'; x.className='wa3i-x'; x.textContent='\u00d7';
+      x.setAttribute('aria-label','\u0627\u0642\u0641\u0644 \u0627\u0644\u0643\u0627\u0631\u062a');
+      x.setAttribute('style','position:absolute;top:4px;left:8px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#111;font:700 16px system-ui;cursor:pointer');
+      x.onclick=function(ev){ ev.stopPropagation(); try{localStorage.setItem(k,'1');}catch(e){} cine.classList.add('wa3i-dismissed'); };
+      cap.appendChild(x);
+    }catch(e){}
+  },700);
+})();
+</script>
+"""
+out = out.replace("</body>", CARD+"</body>", 1)
+
+
+# 10. Watchdog: a play() that never settles, or a lost ended event, must not
+#     leave the queue stuck with busy=true. If nothing has advanced for 6s the
+#     reader frees itself and pumps again.
+A_ENQ = "  function enqueue(ids){ for(var i=0;i<ids.length;i++) if(ids[i]) q.push(ids[i]); pump(); }"
+B_ENQ = A_ENQ + """
+  var wdAt=Date.now(), wdCt=-1;
+  setInterval(function(){
+    try{
+      if(!busy){ wdAt=Date.now(); wdCt=-1; return; }
+      var ct=cur?cur.currentTime:-1;
+      if(ct>0.05 && ct!==wdCt){ wdCt=ct; wdAt=Date.now(); return; }
+      if(Date.now()-wdAt>6000){ gen++; busy=false; cur=null; wdCt=-1; wdAt=Date.now(); pump(); }
+    }catch(e){}
+  },1500);"""
+out = once(out, A_ENQ, B_ENQ, "watchdog")
+
+
+# 11. A visible panel keeps its claim: while a panel or caption is on screen its
+#     line is the line that should be playing. If nothing is playing or queued it
+#     re-asserts after a grace, without waiting for a tap. Skip still mutes it.
+A_WD = "  var wdAt=Date.now(), wdCt=-1;"
+B_WD = """  var claimTxt='', claimAt=0, claimMuteTxt='', claimMuteAt=0, claimPlayed=Object.create(null);
+  function claimEl(){
+    var sels=['.cine .caption p','.talk .bubble .said > p','.sheet-body > p','.say span','.say p','.interior-view span:not(.interior-who)'];
+    for(var i=0;i<sels.length;i++){
+      var els=document.querySelectorAll(sels[i]);
+      for(var j=els.length-1;j>=0;j--){
+        var e=els[j]; if(!vis(e)) continue;
+        var t=lineOf(e); if(!t||norm(t).length<4) continue;
+        if(!idOf(t)&&!prefixSplit(t)) continue;
+        return {el:e,t:t};
+      }
+    }
+    return null;
+  }
+  setInterval(function(){
+    try{
+      if(Date.now()<suppressUntil) return;
+      if(busy||q.length) return;
+      if(cur&&!cur.paused&&cur.currentTime>0&&!cur.ended) return;
+      var c=claimEl(); if(!c) return;
+      if(c.t!==claimTxt){ claimTxt=c.t; claimAt=Date.now(); return; }
+      if(Date.now()-claimAt<1500) return;
+      if(claimMuteTxt===c.t&&Date.now()-claimMuteAt<8000) return;
+      var sp=prefixSplit(c.t);
+      var id=idOf(c.t)||(sp?sp.pre:null); if(!id) return;
+      if(cur&&(cur.src||'').indexOf(url(id))>=0&&!cur.ended) return;
+      var pnow=Date.now();
+      if(c.el.__wa3iClaimTxt===c.t&&pnow-(c.el.__wa3iClaimAt||0)<4000) return;
+      lastSaidId=id; lastSaidAt=Date.now();
+      c.el.__wa3iClaimTxt=c.t; c.el.__wa3iClaimAt=pnow;
+      enqueue([id]);
+      claimAt=Date.now()+2500;
+    }catch(e){}
+  },1200);
+  var wdAt=Date.now(), wdCt=-1;"""
+out = once(out, A_WD, B_WD, "panel claim")
+
+
+# 12. (withdrawn) address follows the chosen character; the game already does this
+
+
+# 13. Intro video snippet folded into the builder so CI produces the same page.
+_snip = io.open("explainer-first-open.html", encoding="utf-8").read() if os.path.exists("explainer-first-open.html") else ""
+if _snip:
+    if out.count("</body>") != 1: sys.exit("FAIL body count")
+    out = out.replace("</body>", _snip + "\n</body>", 1)
+
+
+# 14. Feminine map typo: «اتمشى» must become «اتمشي», not «اتمشيي».
+if "\u0627\u062a\u0645\u0634\u064a\u064a" in out:
+    out = out.replace("\u0627\u062a\u0645\u0634\u064a\u064a", "\u0627\u062a\u0645\u0634\u064a")
+
 io.open(DST, "w", encoding="utf-8").write(out)
 if os.environ.get("GITHUB_ACTIONS"):
     import subprocess
