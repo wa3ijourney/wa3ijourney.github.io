@@ -1933,33 +1933,74 @@ react/cjs/react-jsx-runtime.production.js:
   }
   function stopAll(){
     gen++; q=[]; busy=false;
-    try{ if(cur){ cur.onended=null; cur.onerror=null; cur.pause(); cur.currentTime=0 } }catch(e){}
+    try{
+      if(cur){
+        if(cur.node){ try{ cur.node.onended=null; cur.node.stop(0); }catch(e){} }
+        else { try{ cur.onended=null; cur.onerror=null; cur.pause(); cur.currentTime=0; }catch(e){} }
+      }
+    }catch(e){}
     cur=null;
+  }
+  var AC=null, ABUF=Object.create(null), ACFAIL=false;
+  function ac(){
+    try{
+      if(!AC&&!ACFAIL){
+        var C=window.AudioContext||window.webkitAudioContext;
+        if(C){ AC=new C(); } else { ACFAIL=true; }
+      }
+      if(AC&&AC.state==='suspended'){ try{ AC.resume(); }catch(e){} }
+      return AC;
+    }catch(e){ return null }
+  }
+  function loadBuf(id, cb){
+    if(ABUF[id]) return cb(null, ABUF[id]);
+    var c=ac();
+    if(!c) return cb(new Error('noctx'));
+    try{
+      fetch(url(id)).then(function(r){
+        if(!r.ok) throw new Error('http');
+        return r.arrayBuffer();
+      }).then(function(ab){
+        c.decodeAudioData(ab, function(buf){ ABUF[id]=buf; cb(null, buf); },
+                                  function(){ cb(new Error('decode')); });
+      }).catch(function(e){ cb(e); });
+    }catch(e){ cb(e); }
+  }
+  function prefetch(ids){
+    var n=0;
+    for(var i=0;i<ids.length&&n<3;i++){
+      var id=ids[i]; if(!id||ABUF[id]) continue;
+      n++; (function(k){ loadBuf(k, function(){}); })(id);
+    }
   }
   function pump(){
     if(busy) return;
     while(q.length){
       var id=q.shift(); if(!id) continue;
       var g=gen; busy=true;
-      try{
-        var a=UNL||new Audio(); a.preload='none'; a.setAttribute('playsinline',''); try{a.currentTime=0}catch(e){} a.src=url(id); cur=a;
-        var done=function(){ if(g===gen){ busy=false; cur=null; pump(); } };
-        a.onended=done; a.onerror=done;
-        var p=a.play();
-        if(p&&p.then){
-          p.catch(function(err){
-            var nm=String((err&&err.name)||'');
-            if(nm==='NotAllowedError'){
-              blocked=true;
-              if(g===gen){ busy=false; cur=null }
-              q.unshift(id);
-              return;
+      prefetch(q);
+      loadBuf(id, function(err, buf){
+        if(g!==gen) return;
+        if(err||!buf){ busy=false; cur=null; pump(); return; }
+        try{
+          var c=ac();
+          if(!c){ busy=false; cur=null; pump(); return; }
+          var node=c.createBufferSource();
+          node.buffer=buf; node.connect(c.destination);
+          var st0=c.currentTime;
+          cur={node:node, src:url(id), currentTime:0, paused:false, ended:false, readyState:4, error:null, duration:buf.duration};
+          cur.getCurrentTime=function(){ try{ return c.currentTime-st0 }catch(e){ return 0 } };
+          node.onended=function(){ if(g===gen){ busy=false; cur=null; pump(); } };
+          node.start(0);
+          (function tick(){
+            if(cur&&cur.node===node){
+              cur.currentTime=c.currentTime-st0;
+              if(c.currentTime-st0 < buf.duration){ setTimeout(tick, 250); }
             }
-            done();
-          });
-        }
-        return;
-      }catch(e){ busy=false; }
+          })();
+        }catch(e){ busy=false; cur=null; pump(); }
+      });
+      return;
     }
   }
   function enqueue(ids){ for(var i=0;i<ids.length;i++) if(ids[i]) q.push(ids[i]); pump(); }
@@ -2211,13 +2252,8 @@ react/cjs/react-jsx-runtime.production.js:
   }
   function gesture(){
     try{
-      if(!UNL){ UNL=new Audio(); UNL.setAttribute('playsinline',''); UNL.preload='auto'; UNL.volume=1 }
-      if(!primed){
-        UNL.src=SIL;
-        var sp=UNL.play();
-        if(sp&&sp.then){ sp.then(function(){ primed=true }, function(){ primed=false }); }
-        else { primed=true }
-      }
+      ac();
+      primed=true; blocked=false;
     }catch(e){}
     if(blocked){ blocked=false }
     if(q.length) pump();
