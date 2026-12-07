@@ -2071,7 +2071,7 @@ react/cjs/react-jsx-runtime.production.js:
         he.__wa3iL=ht;
         inTalk=!!(he.closest&&he.closest('.talk,.sheet.small'));
         var inPanel=!!(he.closest&&he.closest('.sheet,.talk,.mission'));
-        var isSay=!!(he.closest&&he.closest('.say,.bubble'));
+        var isSay=!!(he.closest&&he.closest('.say,.bubble,.interior-view'));
         if(inPanel){
           var proot=he.closest('.sheet,.talk,.mission');
           if(donePanels.indexOf(proot)<0){ donePanels.push(proot); enqueuePanel(proot); }
@@ -2142,9 +2142,10 @@ react/cjs/react-jsx-runtime.production.js:
     try{
       if(!UNL){ UNL=new Audio(); UNL.setAttribute('playsinline',''); UNL.preload='auto'; UNL.volume=1 }
       if(!primed){
-        primed=true;
         UNL.src=SIL;
-        var sp=UNL.play(); if(sp&&sp.catch) sp.catch(function(){});
+        var sp=UNL.play();
+        if(sp&&sp.then){ sp.then(function(){ primed=true }, function(){ primed=false }); }
+        else { primed=true }
       }
     }catch(e){}
     if(blocked){ blocked=false }
