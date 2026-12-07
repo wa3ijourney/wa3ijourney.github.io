@@ -2959,18 +2959,28 @@ window.__wa3iFemText=function(t){try{if(window.__wa3iFem()&&Object.prototype.has
     }catch(e){}
     return null;
   }
+  var WARM=Object.create(null);
+  function warm(id){
+    try{
+      var m=/^([a-z]+[0-9]*)-/.exec(id); if(!m) return;
+      var pfx=m[1]+'-'; if(WARM[pfx]) return; WARM[pfx]=1;
+      var M=A.map||{}, n=0;
+      for(var k in M){ var x=M[k]; if(typeof x==='string'&&x.indexOf(pfx)===0&&!BUF[x]&&!LOAD[x]){ try{ load(x) }catch(e){}; if(++n>=80) break } }
+    }catch(e){}
+  }
   function say(el,t){
     try{
       if(!t||norm(t).length<3) return false;
       var k=norm(t);
       if(el&&el.__wa3iPv===k) return false;
       var now=Date.now();
-      if(SEEN[k]&&now-SEEN[k]<1200) return false;
+      if(SEEN[k]&&now-SEEN[k]<500) return false;
       var id=null; try{ id=A.idOf(t) }catch(e){}
       if(!id) id=optIdFor(el,t);
       if(!id) return false;
       SEEN[k]=now; if(el) el.__wa3iPv=k;
       try{ load(id) }catch(e){}
+      warm(id);
       window.__wa3iPanelPath.push('say:'+id);
       Q.push(id); pump();
       return true;
@@ -3014,15 +3024,7 @@ window.__wa3iFemText=function(t){try{if(window.__wa3iFem()&&Object.prototype.has
     try{
       var b=ev.target&&ev.target.closest?ev.target.closest('button'):null; if(!b) return;
       if(!b.closest('[role=dialog],.sheet,.talk,.mission,.interior-view,.wa-an-sheet')) return;
-      var before=document.querySelectorAll('[role=dialog],.sheet,.talk,.mission,.interior-view,.wa-an-sheet').length;
       stopNow();
-      var t=btnText(b);
-      if(t && optIdFor(b,t)) setTimeout(function(){
-        try{
-          var after=document.querySelectorAll('[role=dialog],.sheet,.talk,.mission,.interior-view,.wa-an-sheet').length;
-          if(after===before && vis(b)) say(b,t);
-        }catch(e){}
-      },60);
     }catch(e){}
   },true);
   setInterval(function(){ try{ scan() }catch(e){} },400);
