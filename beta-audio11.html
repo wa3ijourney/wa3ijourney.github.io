@@ -2011,6 +2011,19 @@ react/cjs/react-jsx-runtime.production.js:
     if(typeof t!=='string'||t.length<3) return;
     speakId(idCache(t));
   }
+  var proxHold=0;
+  function canvasSay(t){
+    try{
+      if(typeof t!=='string'||t.length<3) return;
+      if(Date.now()<proxHold) return;
+      var id=idCache(t); if(!id) return;
+      var c0=id.charAt(0);
+      if(c0!=='m'&&c0!=='n') return;              /* hood characters only */
+      if(id===lastSaidId&&Date.now()-lastSaidAt<12000) return;
+      stopAll(); lastSaidId=id; lastSaidAt=Date.now(); canvasNow=true;
+      proxHold=Date.now()+2500; enqueue([id]);
+    }catch(e){}
+  }
   function vis(el){ try{ return !!(el.offsetWidth||el.offsetHeight||el.getClientRects().length) }catch(e){ return false } }
   function lineOf(el){
     var al=el.getAttribute&&el.getAttribute('aria-label');
@@ -2170,12 +2183,31 @@ react/cjs/react-jsx-runtime.production.js:
       for(var k2 in add) M[k2]=add[k2];
     }catch(e){}
   }
+  var lastCapTxt='', lastCapAt=0, lastAutoAt=0;
+  setInterval(function(){
+    try{
+      var cine=document.querySelector('.cine');
+      if(!cine||!vis(cine)) return;
+      var cap=cine.querySelector('.caption p');
+      var txt=cap?(cap.textContent||'').trim():'';
+      if(txt!==lastCapTxt){ lastCapTxt=txt; lastCapAt=Date.now(); return; }
+      if(!txt) return;
+      if(busy||q.length) return;
+      if(Date.now()-lastCapAt<1600) return;
+      if(Date.now()-lastAutoAt<1200) return;
+      var bs=cine.querySelectorAll('button');
+      for(var i=0;i<bs.length;i++){
+        var bt=norm(bs[i].textContent||'');
+        if(bt==='كمل'||bt==='كمّل'){ lastAutoAt=Date.now(); lastCapAt=Date.now(); bs[i].click(); return; }
+      }
+    }catch(e){}
+  },900);
   function boot(){
     addFem();
     try{
       var P=CanvasRenderingContext2D.prototype, ft=P.fillText;
       P.fillText=function(t){
-        try{ if(typeof t==='string'&&t.length>3) speak(t) }catch(e){}
+        try{ if(typeof t==='string'&&t.length>3) canvasSay(t) }catch(e){}
         return ft.apply(this,arguments);
       };
     }catch(e){}
