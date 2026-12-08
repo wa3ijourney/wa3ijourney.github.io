@@ -3490,19 +3490,24 @@ window.__wa3iFemText=function(t){try{if(window.__wa3iFem()&&Object.prototype.has
   try{
     var A=window.__wa3iAudio; if(!A||!A.norm) return;
     var FEMWHO={salma:1,nadine:1,heba:1,umsaid:1,nurse:1,mum:1,wardeh:1,samar:1,nagwa:1,zeinab:1,drmona:1,malak:1,noor:1};
-    /* text -> female clip id. A clip only takes effect once its id is listed in ON. */
     var PAIRS={"انه يحافظ علي مكتبته واسمه بين جيرانه": "npcf-007", "اهلا يا بني": "npcf-008", "عندي شغل": "npcf-009", "تعالي عندي لك كوبايه شاي": "npcf-010", "الساحه زمان كانت مليانه": "npcf-011", "جت دفاتر جديده": "npcf-012", "انه يكون اول من يعرف الخبر": "npcf-018", "سمعت اخر خبر": "npcf-019", "هو انت هتكذبني تاني": "npcf-020", "حد قال لي حاجه غريبه": "npcf-023", "ان للكبار مكان وميعاد": "npcf-024", "وعليكم السلام": "npcf-025", "سيبني اعدي": "npcf-026", "ربنا يبارك فيك": "npcf-027", "في ايامنا كنا بنحضر مع بعض": "npcf-028", "الشمس حاميه": "npcf-029", "ربنا يتم الاحتفال علي خير": "npcf-040", "ان محدش يقع في فخ رقمي": "npcf-041", "مشغول دلوقتي": "npcf-042", "عندك عين كويسه": "npcf-043", "حدثوا اجهزتكم": "npcf-044", "ماتشاركوش كود التحقق": "npcf-045", "ان الشباب يبقي ليهم دور ظاهر في الاحتفال": "npcf-046", "انت بتقف ضدنا ليه": "npcf-048", "انت معانا في الفريق": "npcf-049", "انه يفضل محور شلته": "npcf-052", "ايه الاخبار": "npcf-053"};
     var ON=window.__WA3I_NPCF_ON||(window.__WA3I_NPCF_ON={});
     var BW=window.__wa3iHoodByWho||(window.__wa3iHoodByWho={});
-    var added=0;
-    for(var t in PAIRS){
-      var id=PAIRS[t];
-      if(!ON[id]) continue;
-      var n=A.norm(t); if(!n) continue;
-      for(var w in FEMWHO){ if(!BW[w]) BW[w]={}; BW[w][n]=id; added++; }
+    function apply(){
+      var n2=0;
+      for(var t in PAIRS){
+        var id=PAIRS[t];
+        if(!ON[id]) continue;
+        var n=A.norm(t); if(!n) continue;
+        for(var w in FEMWHO){ if(!BW[w]) BW[w]={}; BW[w][n]=id; n2++; }
+      }
+      return n2;
     }
-    window.__wa3iNpcF={pairs:PAIRS,on:ON,femaleWho:FEMWHO,applied:added,
-      test:function(text){ try{ return A.idOf(text); }catch(e){ return 'ERR'; } }};
+    var applied=apply();
+    window.__wa3iNpcF={pairs:PAIRS,on:ON,femaleWho:FEMWHO,applied:applied,apply:apply,
+      who:function(){ try{ return window.__wa3iSpeakerId?window.__wa3iSpeakerId():null }catch(e){ return 'ERR' } },
+      test:function(text){ try{ return A.idOf(text) }catch(e){ return 'ERR' } },
+      say:function(text){ try{ A.say(text); return 1 }catch(e){ return 'ERR' } }};
   }catch(e){}
 })();
 </script>
