@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار الصوت — وعي</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;padding:18px;background:#0e1730;color:#f3f6ff;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+  h1{font-size:20px;margin:0 0 6px}
+  p{font-size:13px;color:#afbcda;margin:0 0 14px;line-height:1.6}
+  .btns{display:grid;gap:10px;margin-bottom:14px}
+  button{font:inherit;font-size:16px;padding:16px 14px;border:0;border-radius:14px;
+         background:#f4c35a;color:#20160a;font-weight:700}
+  button:active{transform:scale(.99)}
+  button.alt{background:#213563;color:#f3f6ff;font-weight:600;font-size:14px;padding:12px}
+  pre{background:#0a1124;border:1px solid #34497a;border-radius:12px;padding:12px;
+      font-size:12px;line-height:1.65;white-space:pre-wrap;word-break:break-all;margin:0}
+  .k{color:#6ea8ff}
+  .ok{color:#6fd59b}
+  .bad{color:#ff8a8a}
+</style>
+</head>
+<body>
+<h1>اختبار الصوت</h1>
+<p>كل زرار بيشغّل ملف مباشرة من نفس الدومين، من غير أي لاير ومن غير أي منطق لعبة.
+   اللي مكتوب تحت هو اللي بيحصل فعلاً في المتصفح.</p>
+
+<div class="btns">
+  <button data-u="audio/hood/npc-390.m4a">قديم مسجل · npc-390</button>
+  <button data-u="audio/hood/m12-064.m4a">حي جديد · m12-064</button>
+  <button data-u="audio/tts/00227c82031ace0e.m4a">نظام جديد · 00227c82</button>
+  <button class="alt" id="probe">افحص الملفات التلاتة (HTTP + نوع + حجم)</button>
+  <button class="alt" id="clear">امسح السجل</button>
+</div>
+
+<pre id="out"></pre>
+
+<script>
+(function(){
+  var out = document.getElementById('out');
+  var base = location.href.replace(/[^\/]*$/, '');
+  var ctx = null, current = null;
+
+  function log(s){
+    var d = document.createElement('div');
+    d.textContent = s;
+    out.appendChild(d);
+  }
+  function state(a, tag){
+    return tag + ': duration=' + (isFinite(a.duration) ? a.duration.toFixed(2) : a.duration) +
+      ' currentTime=' + a.currentTime.toFixed(2) +
+      ' paused=' + a.paused +
+      ' readyState=' + a.readyState +
+      ' networkState=' + a.networkState +
+      ' error=' + (a.error ? a.error.code : 'none') +
+      ' volume=' + a.volume +
+      ' muted=' + a.muted +
+      ' decoded=' + (typeof a.webkitAudioDecodedByteCount === 'number' ? a.webkitAudioDecodedByteCount : 'n/a');
+  }
+
+  log('userAgent: ' + navigator.userAgent);
+  log('base: ' + base);
+  log('الخطوة الأولى: دوس أي زرار. أول دوسة بتفتح قناة الصوت في المتصفح كمان.');
+
+  function unlock(){
+    if (ctx) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC){ log('AudioContext: مش موجود في المتصفح ده'); return; }
+    try {
+      ctx = new AC();
+      if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+      log('AudioContext: state=' + ctx.state + ' sampleRate=' + ctx.sampleRate);
+    } catch (e) {
+      log('AudioContext: فشل — ' + e.name + ' ' + e.message);
+    }
+  }
+
+  function play(u){
+    unlock();
+    if (current) { try { current.pause(); } catch (e) {} }
+    var url = base + u;
+    log('');
+    log('▶ ' + u);
+    log('src=' + url);
+    var a = new Audio();
+    current = a;
+    a.preload = 'auto';
+    a.volume = 1;
+    a.muted = false;
+    a.playsInline = true;
+    a.addEventListener('loadedmetadata', function(){ log(state(a, 'loadedmetadata')); });
+    a.addEventListener('playing', function(){ log(state(a, 'playing')); });
+    a.addEventListener('error', function(){
+      log('error event: code=' + (a.error ? a.error.code : '?') +
+          ' message=' + (a.error && a.error.message ? a.error.message : ''));
+    });
+    a.addEventListener('stalled', function(){ log('stalled'); });
+    a.src = url;
+    var p;
+    try { p = a.play(); } catch (e) { log('play() رمى خطأ: ' + e.name + ' ' + e.message); }
+    if (p && p.catch) p.catch(function(e){ log('play() rejected: ' + e.name + ' — ' + e.message); });
+    setTimeout(function(){ log(state(a, 't+1s')); }, 1000);
+    setTimeout(function(){ log(state(a, 't+3s')); }, 3000);
+  }
+
+  document.querySelectorAll('button[data-u]').forEach(function(b){
+    b.addEventListener('click', function(){ play(b.getAttribute('data-u')); });
+  });
+
+  document.getElementById('probe').addEventListener('click', function(){
+    unlock();
+    var list = ['audio/hood/npc-390.m4a','audio/hood/m12-064.m4a','audio/tts/00227c82031ace0e.m4a'];
+    log('');
+    log('— فحص HTTP —');
+    list.forEach(function(u){
+      fetch(base + u, { cache: 'no-store' })
+        .then(function(r){ return r.arrayBuffer().then(function(b){
+          log(u + ' → HTTP ' + r.status + ' · ' + (r.headers.get('content-type') || '?') +
+              ' · ' + b.byteLength + ' بايت');
+        }); })
+        .catch(function(e){ log(u + ' → فشل: ' + e.name + ' ' + e.message); });
+    });
+  });
+
+  document.getElementById('clear').addEventListener('click', function(){ out.textContent = ''; });
+})();
+</script>
+</body>
+</html>
