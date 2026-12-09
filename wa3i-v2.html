@@ -2018,5 +2018,130 @@ react/cjs/react-jsx-runtime.production.js:
   }
 })();
 </script>
+<script id="wa-howto-video-js">
+(function () {
+  var KEY = 'wa3i-journey-save-v1.video-howto-v1';
+  var SRC = 'how-to-play.mp4';
+  var LABEL = 'شوف إزاي تلعب';
+
+  function seen() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function markSeen() { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
+
+  var CSS = ''
+    + '#wa-howto-btn{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:99996;'
+    + 'display:none;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;border:2px solid #f4c35a;'
+    + 'background:rgba(12,21,48,.9);color:#f4c35a;font-family:Alexandria,"IBM Plex Sans Arabic",system-ui,sans-serif;'
+    + 'font-size:.95rem;font-weight:800;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.45);direction:rtl}'
+    + '#wa-howto-btn.on{display:inline-flex}'
+    + '#wa-howto-modal{position:fixed;inset:0;z-index:2147483647;background:rgba(4,8,20,.94);display:flex;'
+    + 'align-items:center;justify-content:center;padding:14px;box-sizing:border-box;direction:rtl}'
+    + '#wa-howto-modal *{box-sizing:border-box}'
+    + '#wa-howto-modal .wrap{position:relative;width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px}'
+    + '#wa-howto-modal video{width:100%;max-height:calc(100vh - 120px);border-radius:16px;background:#000;display:block}'
+    + '#wa-howto-close{position:absolute;top:-6px;left:-6px;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.45);'
+    + 'background:rgba(12,21,48,.95);color:#fff;font-size:20px;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer;'
+    + 'font-family:Alexandria,system-ui,sans-serif}';
+
+  function css() {
+    if (document.getElementById('wa-howto-css')) return;
+    var st = document.createElement('style');
+    st.id = 'wa-howto-css';
+    st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  var modal = null;
+
+  function close() {
+    if (!modal) return;
+    var v = modal.querySelector('video');
+    try { if (v) { v.pause(); v.currentTime = 0; } } catch (e) {}
+    var el = modal; modal = null;
+    if (el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function open() {
+    if (modal) return;
+    css();
+    modal = document.createElement('div');
+    modal.id = 'wa-howto-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-label', LABEL);
+    var wrap = document.createElement('div');
+    wrap.className = 'wrap';
+    var v = document.createElement('video');
+    v.controls = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    v.preload = 'none';
+    v.src = SRC;
+    var x = document.createElement('button');
+    x.id = 'wa-howto-close';
+    x.type = 'button';
+    x.setAttribute('aria-label', 'اقفل الفيديو');
+    x.textContent = '✕';
+    x.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); close(); };
+    wrap.appendChild(v);
+    wrap.appendChild(x);
+    modal.appendChild(wrap);
+    (document.body || document.documentElement).appendChild(modal);
+    markSeen();
+  }
+
+  window.__waHowtoOpen = open;
+  window.__waHowtoClose = close;
+
+  var btn = null;
+  function ensureBtn() {
+    if (btn && btn.parentNode) return btn;
+    css();
+    btn = document.createElement('button');
+    btn.id = 'wa-howto-btn';
+    btn.type = 'button';
+    btn.textContent = LABEL;
+    btn.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); open(); };
+    (document.body || document.documentElement).appendChild(btn);
+    return btn;
+  }
+
+  function startVisible() {
+    var el = document.querySelector('[data-cities]');
+    if (!el) return false;
+    if (el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return false;
+    return el.getBoundingClientRect().height > 0;
+  }
+
+  function sync() {
+    var b = ensureBtn();
+    var show = startVisible() && !modal;
+    if (show) b.classList.add('on'); else b.classList.remove('on');
+  }
+
+  function firstRun() {
+    if (seen()) return;
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      var slideshow = document.getElementById('wa-vid');
+      if (slideshow) { if (tries > 600) clearInterval(t); return; }
+      if (!startVisible()) { if (tries > 600) clearInterval(t); return; }
+      clearInterval(t);
+      open();
+    }, 400);
+  }
+
+  function boot() {
+    css();
+    ensureBtn();
+    setInterval(sync, 600);
+    sync();
+    setTimeout(firstRun, 1400);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
 </body></html>
 <!-- Android distribution 1.0.1 -->
