@@ -1885,139 +1885,7 @@ react/cjs/react-jsx-runtime.production.js:
   },true);
 })();
 </script>
-<script id="wa-vid-js">
-(function () {
-  var SEEN = 'wa3i-v2-video-seen';
-  function isSeen() { try { return localStorage.getItem(SEEN) === '1'; } catch (e) { return false; } }
-  function markSeen() { try { localStorage.setItem(SEEN, '1'); } catch (e) {} }
 
-  var CSS = ''
-    + '#wa-vid{position:fixed;inset:0;z-index:2147483600;background:radial-gradient(900px 520px at 50% 0,#1d3265 0,#0c1530 70%);'
-    + 'display:flex;flex-direction:column;align-items:center;justify-content:center;direction:rtl;'
-    + 'font-family:Alexandria,"IBM Plex Sans Arabic",system-ui,sans-serif;color:#f3f6ff;padding:22px;box-sizing:border-box}'
-    + '#wa-vid *{box-sizing:border-box}'
-    + '#wa-vid .vskip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:14px;width:52px;height:52px;border-radius:50%;'
-    + 'border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:22px;font-weight:800;display:grid;place-items:center;cursor:pointer}'
-    + '#wa-vid .vcard{width:100%;max-width:420px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;animation:vin .4s ease}'
-    + '@keyframes vin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}'
-    + '#wa-vid .vic{width:132px;height:132px;border-radius:32px;background:linear-gradient(160deg,#27407f,#17264a);border:3px solid #f4c35a;display:grid;place-items:center;box-shadow:0 16px 44px rgba(0,0,0,.45)}'
-    + '#wa-vid .vic svg{width:78px;height:78px}'
-    + '#wa-vid .vage{font-size:62px;font-weight:900;line-height:1;color:#f4c35a}'
-    + '#wa-vid h2{margin:0;font-size:1.5rem;font-weight:800;line-height:1.45}'
-    + '#wa-vid p{margin:0;font-size:1.05rem;color:#b9c7e6;line-height:1.6;font-weight:500}'
-    + '#wa-vid .varrow{width:0;height:0;border-right:26px solid transparent;border-left:26px solid transparent;border-top:30px solid #f4c35a;animation:vb 1s ease-in-out infinite}'
-    + '@keyframes vb{50%{transform:translateY(9px)}}'
-    + '#wa-vid .vdots{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;gap:8px;flex-direction:row-reverse}'
-    + '#wa-vid .vd{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}'
-    + '#wa-vid .vd.on{background:#f4c35a;transform:scale(1.35)}'
-    + '#wa-vid .vtap{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 48px);font-size:.88rem;color:#8fa2c8;font-weight:600}'
-    + '#wa-vid .vplay{width:112px;height:112px;border-radius:50%;background:#f4c35a;display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 34px rgba(244,195,90,.4)}'
-    + '#wa-vid .vplay svg{width:56px;height:56px;fill:#2b2208;margin-right:-6px}'
-    + '#wa-vid-replay{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:99997;width:46px;height:46px;border-radius:50%;'
-    + 'border:2px solid #f4c35a;background:rgba(12,21,48,.86);color:#f4c35a;font-size:20px;font-weight:900;display:grid;place-items:center;cursor:pointer;'
-    + 'font-family:Alexandria,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4)}';
-
-  var IC = {
-    pick: '<svg viewBox="0 0 24 24" fill="none" stroke="#f4c35a" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.6-3.9 3.6-6.2 7.2-6.2s6.6 2.3 7.2 6.2"/></svg>',
-    walk: '<svg viewBox="0 0 24 24" fill="none" stroke="#f4c35a" stroke-width="1.7" stroke-linecap="round"><path d="M12 4v16M4 12h16"/><path d="M12 4l-2.4 2.4M12 4l2.4 2.4M12 20l-2.4-2.4M12 20l2.4-2.4M4 12l2.4-2.4M4 12l2.4 2.4M20 12l-2.4-2.4M20 12l-2.4 2.4"/></svg>',
-    mission: '<svg viewBox="0 0 24 24" fill="none" stroke="#f4c35a" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M7.5 10h9M7.5 14h5.5"/></svg>',
-    answer: '<svg viewBox="0 0 24 24" fill="none" stroke="#f4c35a" stroke-width="1.7" stroke-linecap="round"><path d="M4 6.5h11a3 3 0 013 3v4a3 3 0 01-3 3H9l-4.5 3v-3H4z"/><path d="M8 11h7M8 14h4"/></svg>',
-    more: '<svg viewBox="0 0 24 24" fill="none" stroke="#f4c35a" stroke-width="1.7" stroke-linecap="round"><path d="M7 20V9M7 9l-3 3M7 9l3 3"/><path d="M17 4v11M17 15l-3-3M17 15l3-3"/></svg>',
-    play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>'
-  };
-
-  var FRAMES = [
-    { age: true, title: 'اللعبة دي للأطفال من ٩ سنين وطالع', sub: 'مفيش صوت ومفيش قراءة كتير. صور وأسهم وبس.' },
-    { ic: IC.pick, title: '١. اختار شخصيتك', sub: 'دوس على الشخصية اللي تعجبك، وبعدها «يلا».' },
-    { ic: IC.walk, title: '٢. امشي في الحي', sub: 'حرّك صباعك على الشاشة، وروح للناس اللي حواليك.' },
-    { ic: IC.mission, title: '٣. افتح المهمة', sub: 'دوس على «ابدأ من المهمة» في الكارت.' },
-    { ic: IC.answer, title: '٤. جاوب', sub: 'اقرا السؤال، واختار إجابة من اللي تحت.' },
-    { ic: IC.more, title: '٥. كمّل', sub: 'كل مهمة بتفتح اللي بعدها. لو غلطت، جرّب تاني.' },
-    { end: true, title: 'يلا العب', sub: 'لو عايز الشرح تاني، في زرار صغير تحت على الشمال.' }
-  ];
-
-  var box = null, idx = 0, timer = null;
-
-  function ensureCss() {
-    if (document.getElementById('wa-vid-css')) return;
-    var st = document.createElement('style');
-    st.id = 'wa-vid-css'; st.textContent = CSS;
-    (document.head || document.documentElement).appendChild(st);
-  }
-
-  function addReplay() {
-    ensureCss();
-    if (document.getElementById('wa-vid-replay')) return;
-    var b = document.createElement('button');
-    b.id = 'wa-vid-replay';
-    b.type = 'button';
-    b.setAttribute('aria-label', 'شوف شرح اللعب تاني');
-    b.textContent = '؟';
-    b.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); show(); };
-    (document.body || document.documentElement).appendChild(b);
-  }
-
-  function paint() {
-    if (!box) return;
-    var f = FRAMES[idx], inner = '', dots = '', k;
-    if (f.age) inner += '<div class="vic"><div class="vage">٩+</div></div>';
-    else if (f.end) inner += '<div class="vplay" data-go="1">' + IC.play + '</div>';
-    else inner += '<div class="vic">' + f.ic + '</div><div class="varrow"></div>';
-    inner += '<h2>' + f.title + '</h2><p>' + f.sub + '</p>';
-    for (k = 0; k < FRAMES.length; k++) dots += '<i class="vd' + (k === idx ? ' on' : '') + '"></i>';
-    box.innerHTML = '<button class="vskip" type="button" aria-label="تخطّي الشرح">✕</button>'
-      + '<div class="vcard">' + inner + '</div>'
-      + '<div class="vdots">' + dots + '</div>'
-      + '<div class="vtap">دوس في أي حاجة تكمّل</div>';
-    box.querySelector('.vskip').onclick = function (ev) { ev.stopPropagation(); close(); };
-    var go = box.querySelector('[data-go]');
-    if (go) go.onclick = function (ev) { ev.stopPropagation(); close(); };
-  }
-
-  function tick() {
-    if (idx < FRAMES.length - 1) { idx++; paint(); } else { close(); }
-  }
-
-  function start() {
-    if (timer) clearInterval(timer);
-    timer = setInterval(tick, 4200);
-  }
-
-  function close() {
-    if (!box) return;
-    if (timer) { clearInterval(timer); timer = null; }
-    markSeen();
-    var el = box; box = null;
-    el.style.transition = 'opacity .25s ease'; el.style.opacity = '0';
-    setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 260);
-    addReplay();
-  }
-
-  function show() {
-    if (box) return;
-    ensureCss();
-    idx = 0;
-    box = document.createElement('div');
-    box.id = 'wa-vid';
-    box.onclick = function () { tick(); };
-    (document.body || document.documentElement).appendChild(box);
-    paint();
-    start();
-  }
-
-  window.__waVidPlay = show;
-
-  function boot() {
-    if (isSeen()) { addReplay(); return; }
-    show();
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 700); });
-  } else {
-    setTimeout(boot, 700);
-  }
-})();
-</script>
 <script id="wa-howto-video-js">
 (function () {
   var KEY = 'wa3i-journey-save-v1.video-howto-v1';
@@ -2128,7 +1996,6 @@ react/cjs/react-jsx-runtime.production.js:
     var t = setInterval(function () {
       tries++;
       if (tries > 900) { clearInterval(t); return; }
-      if (document.getElementById('wa-vid')) return;
       if (!startVisible()) return;
       clearInterval(t);
       open();
