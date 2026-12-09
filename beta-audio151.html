@@ -3971,7 +3971,7 @@ try{
       var p = b.querySelector('p');
       var t = (p ? p.textContent : b.textContent) || '';
       t = t.replace(/\s+/g, ' ').trim();
-      if(t) out.push({el: b, p: p, t: t});
+      if(t){ if(!b.__w3o) b.__w3o = t; out.push({el: b, p: p, t: b.__w3o}); }
     }
     return out;
   }
@@ -4012,8 +4012,8 @@ try{
     var sig = '';
     for(var s = 0; s < bs.length; s++) sig += bs[s].t.length + ':' + bs[s].t.slice(0, 12) + '|';
     if(sig === SIG) return;
-    SIG = sig;
     restore();
+    SIG = sig;
     var i = 0;
     while(i < bs.length){
       var acc = '', hit = null;
