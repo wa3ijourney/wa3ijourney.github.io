@@ -1938,7 +1938,15 @@ react/cjs/react-jsx-runtime.production.js:
 
   var box = null, idx = 0, timer = null;
 
+  function ensureCss() {
+    if (document.getElementById('wa-vid-css')) return;
+    var st = document.createElement('style');
+    st.id = 'wa-vid-css'; st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
   function addReplay() {
+    ensureCss();
     if (document.getElementById('wa-vid-replay')) return;
     var b = document.createElement('button');
     b.id = 'wa-vid-replay';
@@ -1987,11 +1995,7 @@ react/cjs/react-jsx-runtime.production.js:
 
   function show() {
     if (box) return;
-    if (!document.getElementById('wa-vid-css')) {
-      var st = document.createElement('style');
-      st.id = 'wa-vid-css'; st.textContent = CSS;
-      (document.head || document.documentElement).appendChild(st);
-    }
+    ensureCss();
     idx = 0;
     box = document.createElement('div');
     box.id = 'wa-vid';
