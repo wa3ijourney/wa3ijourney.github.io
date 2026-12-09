@@ -2028,11 +2028,6 @@ react/cjs/react-jsx-runtime.production.js:
   function markSeen() { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
 
   var CSS = ''
-    + '#wa-howto-btn{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:99996;'
-    + 'display:none;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;border:2px solid #f4c35a;'
-    + 'background:rgba(12,21,48,.9);color:#f4c35a;font-family:Alexandria,"IBM Plex Sans Arabic",system-ui,sans-serif;'
-    + 'font-size:.95rem;font-weight:800;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.45);direction:rtl}'
-    + '#wa-howto-btn.on{display:inline-flex}'
     + '#wa-howto-modal{position:fixed;inset:0;z-index:2147483647;background:rgba(4,8,20,.94);display:flex;'
     + 'align-items:center;justify-content:center;padding:14px;box-sizing:border-box;direction:rtl}'
     + '#wa-howto-modal *{box-sizing:border-box}'
@@ -2092,30 +2087,39 @@ react/cjs/react-jsx-runtime.production.js:
   window.__waHowtoOpen = open;
   window.__waHowtoClose = close;
 
-  var btn = null;
-  function ensureBtn() {
-    if (btn && btn.parentNode) return btn;
-    css();
-    btn = document.createElement('button');
-    btn.id = 'wa-howto-btn';
-    btn.type = 'button';
-    btn.textContent = LABEL;
-    btn.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); open(); };
-    (document.body || document.documentElement).appendChild(btn);
-    return btn;
+  var ICON = '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    + 'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + '<path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v11A2.5 2.5 0 0 1 17 20H7a2.5 2.5 0 0 1-2.5-2.5z"></path>'
+    + '<path d="M10 9.2v5.6l4.6-2.8z"></path></svg>';
+
+  function ensureMenuEntry() {
+    var ms = document.querySelector('.menu-small');
+    if (!ms) return false;
+    var host = [].slice.call(ms.querySelectorAll('button')).filter(function (b) {
+      return (b.textContent || '').indexOf('إزاي تلعب') >= 0;
+    })[0];
+    if (!host) return false;
+    if (ms.querySelector('#wa-howto-menu')) return true;
+    var b = document.createElement('button');
+    b.id = 'wa-howto-menu';
+    b.type = 'button';
+    b.className = host.className;
+    b.innerHTML = ICON + '<span>' + LABEL + '</span>';
+    b.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); open(); };
+    host.parentNode.insertBefore(b, host.nextSibling);
+    return true;
   }
 
   function startVisible() {
     var el = document.querySelector('[data-cities]');
     if (!el) return false;
-    if (el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return false;
-    return el.getBoundingClientRect().height > 0;
+    if (el.getBoundingClientRect().height <= 0) return false;
+    return true;
   }
 
   function sync() {
-    var b = ensureBtn();
-    var show = startVisible() && !modal;
-    if (show) b.classList.add('on'); else b.classList.remove('on');
+    if (modal) return;
+    if (startVisible()) ensureMenuEntry();
   }
 
   function firstRun() {
@@ -2123,9 +2127,9 @@ react/cjs/react-jsx-runtime.production.js:
     var tries = 0;
     var t = setInterval(function () {
       tries++;
-      var slideshow = document.getElementById('wa-vid');
-      if (slideshow) { if (tries > 600) clearInterval(t); return; }
-      if (!startVisible()) { if (tries > 600) clearInterval(t); return; }
+      if (tries > 900) { clearInterval(t); return; }
+      if (document.getElementById('wa-vid')) return;
+      if (!startVisible()) return;
       clearInterval(t);
       open();
     }, 400);
@@ -2133,7 +2137,6 @@ react/cjs/react-jsx-runtime.production.js:
 
   function boot() {
     css();
-    ensureBtn();
     setInterval(sync, 600);
     sync();
     setTimeout(firstRun, 1400);
