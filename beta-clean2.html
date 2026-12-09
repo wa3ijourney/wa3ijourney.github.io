@@ -1486,7 +1486,7 @@ window.__wa3iGate=function(e){e.save();let X=1470,B=580,L=X-85,T=B-84,W=170;e.fi
 window.__waSpr=function(){return{Pl:Pl,Ga:Ga,Ut:Ut,Da:Da,Ca:Ca}};
 function WaMallWorld({game:g,paused:pz,onPanel:onP,onExit:onX,cartK,thx}){let cv=(0,$t.useRef)(null),st=(0,$t.useRef)({});let[nr,setNr]=(0,$t.useState)(null);
 (0,$t.useEffect)(()=>{let c=cv.current,ctx=c.getContext("2d"),S=st.current,keys={},raf=0,last=performance.now(),tm=0,vw=0,vh=0,k=1,W=600,H=900,ox=0,oy=0,port=!0,dpr=Math.min(2,window.devicePixelRatio||1),tgt=null,held=!1,nearK=null;
-let sprite=()=>{let po=window.__waPlayAs&&window.__waPlayAs();if(po)return po;return(Ca[g.player?.avatar]||Ca[0]).sprite};
+let sprite=()=>{let po=window.__waPlayAs&&window.__waPlayAs();if(po)return po;let h=g&&g.journey&&g.journey.hero,pa=null;try{pa=JSON.parse(localStorage.getItem("wa3i-journey-save-v1")||"{}").playAs}catch(e){}return(((pa==="anas"||pa==="noor")&&(h==="anas"||h==="noor"))?h:(Ca[g.player?.avatar]||Ca[0]).sprite)};
 let P={x:0,y:0,face:"up",walk:0,moving:!1},CA={x:0,y:0,face:"down",walk:0,moving:!1},inited=!1;
 let rs=()=>{let r=c.getBoundingClientRect();vw=r.width;vh=r.height;c.width=Math.round(vw*dpr);c.height=Math.round(vh*dpr);port=vh>vw*1.05;W=port?600:960;H=port?900:600;k=Math.min(vw/W,vh/H);ox=(vw-W*k)/2;oy=(vh-H*k)/2;if(!inited){P.x=W*.5;P.y=H*.9;inited=!0}CA.x=W*(port?.78:.8);CA.y=H*(port?.585:.56)};rs();let ro=null;if(window.ResizeObserver){ro=new ResizeObserver(rs);ro.observe(c)}else{window.addEventListener("resize",rs)};
 let layout=()=>{let top=H*.33,sw=W/3;return{top,sw,counter:{x:W*(port?.58:.4),y:H*(port?.56:.62),w:W*(port?.3:.2),h:H*.05}}};
