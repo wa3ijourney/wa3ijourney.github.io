@@ -4078,7 +4078,7 @@ try{
   border-radius:8px;transition:background-color .12s linear}
 @media (max-width:420px){ #w3raBar button{font-size:13px;padding:7px 10px} #w3raBar{bottom:88px} }
 </style>
-<script>/* wa3i-readaloud v2: one tap reads the visible screen top to bottom, in order, with the line
+<script>/* wa3i-readaloud v2.1: one tap reads the visible screen top to bottom, in order, with the line
    lit while it plays, a stop button, and a slow/normal switch. Story mode reads a screen and then
    moves on by itself, but only through plain forward buttons. Nothing on screen is changed, hidden
    or reordered: this only plays files that already exist and marks the element being read.
@@ -4219,11 +4219,10 @@ try{
   function warm(){
     try{
       if(playing || window.__wa3iRA) return;
-      if(au.readyState > 0 || au.getAttribute('src')) return;
       var bs = blocks();
       for(var i = 0; i < bs.length && i < 3; i++){
         var u = uFor(bs[i].id);
-        if(u){ au.src = u; au.playbackRate = rate(); au.load(); break }
+        if(u){ if(nx.getAttribute('src') !== u){ nx.src = u; nx.playbackRate = rate(); nx.load() } return }
       }
     }catch(e){}
   }
@@ -4252,6 +4251,7 @@ try{
     function go(){
       if(started || g !== gen || !playing) return;
       started = true;
+      try{ rec.dur = Math.round((el.duration || 0) * 1000) / 1000 }catch(e){}
       el.onloadedmetadata = function(){ try{ rec.dur = Math.round((el.duration || 0) * 1000) / 1000 }catch(e){} };
       el.onended = function(){ rec.ended = true; rec.ms = Date.now() - rec.t0; playing = false; cur = null; if(g === gen) setTimeout(next, 30) };
       var p = el.play();
@@ -4309,7 +4309,7 @@ try{
     story = true; bStory.classList.add('on'); start();
   });
   window.__wa3iReadApi = {start: start, stop: stopAll, blocks: blocks, log: LOG, playing: function(){ return playing }, story: function(){ return story }, skipped: function(){ return SKIPPED }, warm: warm};
-  try{ setTimeout(warm, 1200); window.addEventListener('load', function(){ setTimeout(warm, 400) }); }catch(e){}
+  try{ setInterval(warm, 1500); window.addEventListener('load', function(){ setTimeout(warm, 400) }); }catch(e){}
 }catch(e){
   try{ console.error('wa3i-readaloud failed', e); }catch(_){}
 }
