@@ -4068,22 +4068,24 @@ try{
 </script>
 
 <style>/* wa3i-readaloud: one bar, three controls, no layout shift */
-#w3raBar{position:fixed;left:8px;bottom:96px;z-index:2147482000;display:flex;flex-direction:column;gap:6px;direction:rtl;
+#w3raBar{position:fixed;left:12px;bottom:14px;z-index:2147482000;display:flex;flex-direction:row;align-items:center;gap:6px;direction:rtl;
   font-family:inherit;-webkit-tap-highlight-color:transparent}
-#w3raBar button{border:1px solid rgba(255,255,255,.28);background:#12283f;color:#eaf2ff;border-radius:12px;
-  padding:8px 12px;font-size:14px;line-height:1;box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
+#w3raBar button{border:1px solid rgba(255,255,255,.28);background:#12283f;color:#eaf2ff;border-radius:999px;
+  padding:8px 12px;font-size:13px;line-height:1;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap}
 #w3raBar button.on{background:#1f6feb;border-color:#1f6feb;color:#fff}
 #w3raBar button:active{transform:translateY(1px)}
 .w3ra-hl{outline:3px solid #ffd166 !important;outline-offset:2px;background-color:rgba(255,209,102,.20) !important;
   border-radius:8px;transition:background-color .12s linear}
-@media (max-width:420px){ #w3raBar button{font-size:13px;padding:7px 10px} #w3raBar{bottom:88px} }
+@media (max-width:420px){ #w3raBar button{font-size:12.5px;padding:7px 10px} #w3raBar{left:10px;bottom:12px} }
 </style>
-<script>/* wa3i-readaloud v2.1: one tap reads the visible screen top to bottom, in order, with the line
+<script>/* wa3i-readaloud v3: one tap reads the visible screen top to bottom, in order, with the line
    lit while it plays, a stop button, and a slow/normal switch. Story mode reads a screen and then
    moves on by itself, but only through plain forward buttons. Nothing on screen is changed, hidden
    or reordered: this only plays files that already exist and marks the element being read.
    v2: the next clip is buffered while the current one plays, the first clip is buffered before the
-   tap, and a line with no new recording is skipped instead of played in an older voice. */
+   tap, and a line with no new recording is skipped instead of played in an older voice.
+   v3: the three controls sit in the bottom bar, off the scene, and the sentence-list button is gone
+   from the UI (window.__w3sentOpen still opens that screen). */
 (function(){
 "use strict";
 try{
@@ -4173,10 +4175,18 @@ try{
   var bar = document.createElement('div');
   bar.id = 'w3raBar';
   var bRead = document.createElement('button'); bRead.type = 'button'; bRead.textContent = '\u0627\u0642\u0631\u0623 \u0644\u064a';
-  var bSpeed = document.createElement('button'); bSpeed.type = 'button'; bSpeed.textContent = '\u0627\u0644\u0633\u0631\u0639\u0629: \u0639\u0627\u062f\u064a';
-  var bStory = document.createElement('button'); bStory.type = 'button'; bStory.textContent = '\u0648\u0636\u0639 \u0627\u0644\u062d\u0643\u0627\u064a\u0629';
+  var bSpeed = document.createElement('button'); bSpeed.type = 'button'; bSpeed.textContent = '\u0639\u0627\u062f\u064a';
+  var bStory = document.createElement('button'); bStory.type = 'button'; bStory.textContent = '\u062d\u0643\u0627\u064a\u0629';
   bar.appendChild(bRead); bar.appendChild(bSpeed); bar.appendChild(bStory);
   document.body.appendChild(bar);
+  try{
+    var sbtn = document.getElementById('w3sentBtn');
+    if(sbtn){
+      window.__w3sentOpen = function(){ try{ sbtn.click() }catch(e){} };
+      try{ sbtn.style.display = 'none' }catch(e){}
+      if(sbtn.parentNode) sbtn.parentNode.removeChild(sbtn);
+    }
+  }catch(e){}
 
   var au = new Audio(); au.preload = 'auto';
   var nx = new Audio(); nx.preload = 'auto';
@@ -4219,10 +4229,11 @@ try{
   function warm(){
     try{
       if(playing || window.__wa3iRA) return;
+      if(au.readyState > 0 || au.getAttribute('src')) return;
       var bs = blocks();
       for(var i = 0; i < bs.length && i < 3; i++){
         var u = uFor(bs[i].id);
-        if(u){ if(nx.getAttribute('src') !== u){ nx.src = u; nx.playbackRate = rate(); nx.load() } return }
+        if(u){ au.src = u; au.playbackRate = rate(); au.load(); break }
       }
     }catch(e){}
   }
@@ -4251,7 +4262,6 @@ try{
     function go(){
       if(started || g !== gen || !playing) return;
       started = true;
-      try{ rec.dur = Math.round((el.duration || 0) * 1000) / 1000 }catch(e){}
       el.onloadedmetadata = function(){ try{ rec.dur = Math.round((el.duration || 0) * 1000) / 1000 }catch(e){} };
       el.onended = function(){ rec.ended = true; rec.ms = Date.now() - rec.t0; playing = false; cur = null; if(g === gen) setTimeout(next, 30) };
       var p = el.play();
@@ -4300,7 +4310,7 @@ try{
   }
   bRead.addEventListener('click', function(){ if(window.__wa3iRA){ stopAll(); } else { story = false; start(); } });
   bSpeed.addEventListener('click', function(){
-    slow = !slow; bSpeed.textContent = slow ? '\u0627\u0644\u0633\u0631\u0639\u0629: \u0628\u0637\u064a\u0621' : '\u0627\u0644\u0633\u0631\u0639\u0629: \u0639\u0627\u062f\u064a';
+    slow = !slow; bSpeed.textContent = slow ? '\u0628\u0637\u064a\u0621' : '\u0639\u0627\u062f\u064a';
     bSpeed.classList.toggle('on', slow);
     try{ au.playbackRate = rate(); nx.playbackRate = rate() }catch(e){}
   });
@@ -4309,7 +4319,7 @@ try{
     story = true; bStory.classList.add('on'); start();
   });
   window.__wa3iReadApi = {start: start, stop: stopAll, blocks: blocks, log: LOG, playing: function(){ return playing }, story: function(){ return story }, skipped: function(){ return SKIPPED }, warm: warm};
-  try{ setInterval(warm, 1500); window.addEventListener('load', function(){ setTimeout(warm, 400) }); }catch(e){}
+  try{ setTimeout(warm, 1200); window.addEventListener('load', function(){ setTimeout(warm, 400) }); }catch(e){}
 }catch(e){
   try{ console.error('wa3i-readaloud failed', e); }catch(_){}
 }
