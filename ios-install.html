@@ -1991,5 +1991,131 @@ react/cjs/react-jsx-runtime.production.js:
   },true);
 })();
 </script>
-</body></html>
+<script id="wa-howto-video-js">
+(function () {
+  var KEY = 'wa3i-ios-journey-save-v1.video-howto-v1';
+  var SRC = 'how-to-play.mp4';
+  var LABEL = 'شوف إزاي تلعب';
+
+  function seen() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function markSeen() { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
+
+  var CSS = ''
+    + '#wa-howto-modal{position:fixed;inset:0;z-index:2147483647;background:rgba(4,8,20,.94);display:flex;'
+    + 'align-items:center;justify-content:center;padding:14px;box-sizing:border-box;direction:rtl}'
+    + '#wa-howto-modal *{box-sizing:border-box}'
+    + '#wa-howto-modal .wrap{position:relative;width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px}'
+    + '#wa-howto-modal video{width:100%;max-height:calc(100vh - 120px);border-radius:16px;background:#000;display:block}'
+    + '#wa-howto-close{position:absolute;top:-6px;left:-6px;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.45);'
+    + 'background:rgba(12,21,48,.95);color:#fff;font-size:20px;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer;'
+    + 'font-family:Alexandria,system-ui,sans-serif}';
+
+  function css() {
+    if (document.getElementById('wa-howto-css')) return;
+    var st = document.createElement('style');
+    st.id = 'wa-howto-css';
+    st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  var modal = null;
+
+  function close() {
+    if (!modal) return;
+    var v = modal.querySelector('video');
+    try { if (v) { v.pause(); v.currentTime = 0; } } catch (e) {}
+    var el = modal; modal = null;
+    if (el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function open() {
+    if (modal) return;
+    css();
+    modal = document.createElement('div');
+    modal.id = 'wa-howto-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-label', LABEL);
+    var wrap = document.createElement('div');
+    wrap.className = 'wrap';
+    var v = document.createElement('video');
+    v.controls = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    v.preload = 'none';
+    v.src = SRC;
+    var x = document.createElement('button');
+    x.id = 'wa-howto-close';
+    x.type = 'button';
+    x.setAttribute('aria-label', 'اقفل الفيديو');
+    x.textContent = '✕';
+    x.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); close(); };
+    wrap.appendChild(v);
+    wrap.appendChild(x);
+    modal.appendChild(wrap);
+    (document.body || document.documentElement).appendChild(modal);
+    markSeen();
+  }
+
+  window.__waHowtoOpen = open;
+  window.__waHowtoClose = close;
+
+  var ICON = '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    + 'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + '<path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v11A2.5 2.5 0 0 1 17 20H7a2.5 2.5 0 0 1-2.5-2.5z"></path>'
+    + '<path d="M10 9.2v5.6l4.6-2.8z"></path></svg>';
+
+  function ensureMenuEntry() {
+    var ms = document.querySelector('.menu-small');
+    if (!ms) return false;
+    var host = [].slice.call(ms.querySelectorAll('button')).filter(function (b) {
+      return (b.textContent || '').indexOf('إزاي تلعب') >= 0;
+    })[0];
+    if (!host) return false;
+    if (ms.querySelector('#wa-howto-menu')) return true;
+    var b = document.createElement('button');
+    b.id = 'wa-howto-menu';
+    b.type = 'button';
+    b.className = host.className;
+    b.innerHTML = ICON + '<span>' + LABEL + '</span>';
+    b.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); open(); };
+    host.parentNode.insertBefore(b, host.nextSibling);
+    return true;
+  }
+
+  function startVisible() {
+    var el = document.querySelector('[data-cities]');
+    if (!el) return false;
+    if (el.getBoundingClientRect().height <= 0) return false;
+    return true;
+  }
+
+  function sync() {
+    if (modal) return;
+    if (startVisible()) ensureMenuEntry();
+  }
+
+  function firstRun() {
+    if (seen()) return;
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      if (tries > 900) { clearInterval(t); return; }
+      if (!startVisible()) return;
+      clearInterval(t);
+      open();
+    }, 400);
+  }
+
+  function boot() {
+    css();
+    setInterval(sync, 600);
+    sync();
+    setTimeout(firstRun, 1400);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script></body></html>
 <!-- Android distribution 1.0.1 -->
